@@ -110,3 +110,17 @@ def test_every_sensitivity_case_uses_the_named_model_floor_cases_included():
     assert baseline.tracker == default_planning_tracker()
     assert floor.tracker.geometric_params is not None and floor.tracker.systematic_std_m == pytest.approx(2e-6)
     assert noise_floor.tracker == LaserTracker(systematic_std_m=2e-6)
+
+
+# -- the summariser the paper's tables come from -----------------------------------------
+def test_the_summariser_reproduces_the_saved_noise_only_table():
+    """The numbers the earlier draft quoted (objectives at equal station count,
+    stations to reach C's risk) come out of the saved file unchanged."""
+    from viz.summarise_cell_results import risk_table, stations_to_reach
+
+    table = risk_table(json.loads((RESULTS / "cell_results_datum.json").read_text()))
+    assert [round(table[2][n], 3) for n in ("A0", "A1", "T", "C")] == [0.123, 0.118, 0.133, 0.034]
+    assert table[4]["A1"] / table[4]["C"] == pytest.approx(2.99, abs=0.01)
+    reach = stations_to_reach(table)
+    first = reach[max(reach)]
+    assert (first["A0"], first["A1"], first["C"]) == (5, 3, 2)
