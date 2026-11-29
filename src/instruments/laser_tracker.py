@@ -264,3 +264,31 @@ def default_planning_tracker() -> LaserTracker:
     `docs/step1b_npl_geometric_model.md`).
     """
     return LaserTracker(geometric_params=NPLErrorParameters.hughes_2011_residual())
+
+
+# The two instrument models a script or a review chooses between, by name.
+TRACKER_MODELS = ("noise_only", "npl_residual")
+
+
+def planning_tracker(model: str, systematic_std_m: float = 0.0) -> LaserTracker:
+    """The instrument for a named model, so that a script states which one it
+    used instead of inheriting whatever `default_planning_tracker` is today.
+
+    "noise_only"   : the step-1 sensor noise, `LaserTracker()`. Every result
+                     saved before the planning default changed (27 Nov 2026)
+                     was computed with this.
+    "npl_residual" : sensor noise plus the NPL geometric parameters
+                     (`NPLErrorParameters.hughes_2011_residual()`) in consider
+                     mode, the same as `default_planning_tracker()`.
+
+    `systematic_std_m` adds the isotropic floor. With "npl_residual" the floor
+    is taken to cover only what the geometric model leaves out (atmosphere,
+    nest repeatability; CLAUDE.md §4c), so the double-counting warning is
+    silenced deliberately (`floor_excludes_geometric_parameters`).
+    """
+    if model == "noise_only":
+        return LaserTracker(systematic_std_m=systematic_std_m)
+    if model == "npl_residual":
+        return LaserTracker(systematic_std_m=systematic_std_m, geometric_params=NPLErrorParameters.hughes_2011_residual(),
+                            floor_excludes_geometric_parameters=systematic_std_m > 0.0)
+    raise ValueError(f"tracker model must be one of {list(TRACKER_MODELS)}, got {model!r}")

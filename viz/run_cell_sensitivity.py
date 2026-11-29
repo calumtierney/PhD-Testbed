@@ -26,6 +26,11 @@ A0, A1 and C at 2-5 stations with one assumption changed at a time:
 `--cases name ...` runs only those cases and writes
 results/cell_sensitivity_<names>.json, leaving the full file untouched.
 
+`--tracker` names the instrument model (`instruments.laser_tracker.planning_tracker`),
+applied to every case, the floor cases included (floor added to that model). It
+defaults to "noise_only", what results/cell_sensitivity*.json were computed with;
+"npl_residual" writes `_npl_residual` files. It is recorded in the JSON.
+
 For each case and station count it records each objective's best layout, its
 uncertainties and its total risk (simple acceptance, process known: objective
 C's own measure), and the station count each objective needs to reach a set of
@@ -44,7 +49,7 @@ from pathlib import Path
 
 import numpy as np
 
-from instruments.laser_tracker import LaserTracker
+from instruments.laser_tracker import TRACKER_MODELS, planning_tracker
 from planning.cell import DatumCellScorer, factory_cell_scenario, layout_poses, search_cell_layout, standard_objectives
 from planning.experiment import LONG_PART_GA_HEIGHT_BOUNDS_M, long_part_track, with_marginal_prior
 from planning.track_experiment import with_tolerance
@@ -60,12 +65,16 @@ DEFAULT_CASES = CASES[:7]  # the set results/cell_sensitivity.json holds
 _CACHE = {}
 
 
-def build(case):
-    if case not in _CACHE:
+def build(case, tracker_model):
+    """The cell for one case under one instrument model. The model is passed with
+    every job, not held in a module global, so worker processes started fresh
+    (Windows, macOS) build the same instrument as the parent."""
+    key = (case, tracker_model)
+    if key not in _CACHE:
         track = long_part_track()
-        scenario = factory_cell_scenario(track=track)
+        scenario = factory_cell_scenario(track=track, tracker=planning_tracker(tracker_model))
         if case.startswith("floor_"):
-            scenario = replace(scenario, tracker=LaserTracker(systematic_std_m=float(case[6:-2]) * 1e-6))
+            scenario = replace(scenario, tracker=planning_tracker(tracker_model, float(case[6:-2]) * 1e-6))
         elif case.startswith("tol_"):
             scenario = with_tolerance(scenario, float(case[4:-2]) * 1e-6)
         elif case == "centred_marginal":
@@ -74,21 +83,30 @@ def build(case):
             scenario = with_marginal_prior(scenario, ProcessPrior(mean_m=0.0, std_m=50e-6 / 3.0))
         elif case == "residual_offset_10um":
             scenario = with_marginal_prior(scenario, ProcessPrior(mean_m=10e-6, std_m=10e-6))
-        _CACHE[case] = (track, scenario, standard_objectives(scenario))
-    return _CACHE[case]
+        _CACHE[key] = (track, scenario, standard_objectives(scenario))
+    return _CACHE[key]
 
 
 def run_job(job):
-    case, name, k, seeds = job
-    track, scenario, objectives = build(case)
+    case, tracker_model, name, k, seeds = job
+    track, scenario, objectives = build(case, tracker_model)
     start = time.time()
     result = search_cell_layout(DatumCellScorer(scenario), objectives[name], track, k, LONG_PART_GA_HEIGHT_BOUNDS_M,
                                 seed_stations=seeds, **DE)
     return case, name, k, [list(s) for s in result.stations], result.value, time.time() - start
 
 
-def describe(case, stations):
-    track, scenario, objectives = build(case)
+def output_path(cases, tracker_model):
+    """The saved names for the default model; `_<model>` added for any other, so a
+    rerun never overwrites the noise-only files."""
+    stem = "cell_sensitivity" if cases == DEFAULT_CASES else f"cell_sensitivity_{'_'.join(cases)}"
+    if tracker_model != "noise_only":
+        stem += f"_{tracker_model}"
+    return RESULTS_PATH.with_name(stem + ".json")
+
+
+def describe(case, stations, tracker_model):
+    track, scenario, objectives = build(case, tracker_model)
     score = DatumCellScorer(scenario).score(layout_poses(stations, scenario, track))
     return {"stations": stations, "u_um": (score.u_m * 1e6).tolist(), "n_shots": score.n_shots,
             "objective_values": {n: float(objectives[n](score)) for n in NAMES}}
@@ -99,12 +117,15 @@ def main():
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--cases", nargs="+", choices=CASES, default=list(DEFAULT_CASES))
+    parser.add_argument("--tracker", choices=TRACKER_MODELS, default="noise_only",
+                        help="instrument model for every case (default noise_only: what the saved results used)")
     args = parser.parse_args()
     cases = tuple(args.cases)
-    path = RESULTS_PATH if cases == DEFAULT_CASES else RESULTS_PATH.with_name(f"cell_sensitivity_{'_'.join(cases)}.json")
+    tm = args.tracker
+    path = output_path(cases, tm)
     layouts = {}
     with Pool(4) as pool:
-        jobs = [(case, name, k, None) for case in cases for k in COUNTS for name in NAMES]
+        jobs = [(case, tm, name, k, None) for case in cases for k in COUNTS for name in NAMES]
         for case, name, k, stations, value, seconds in pool.imap_unordered(run_job, jobs):
             layouts[(case, name, k)] = stations
             print(f"[{case} {name} k={k}] {value:.4g} ({seconds:.0f} s)", flush=True)
@@ -113,19 +134,19 @@ def main():
         for case in cases:
             for k in COUNTS:
                 known = [layouts[(case, n, k)] for n in NAMES if layouts.get((case, n, k))]
-                values = [describe(case, s)["objective_values"] for s in known]
+                values = [describe(case, s, tm)["objective_values"] for s in known]
                 for name in NAMES:
-                    own = describe(case, layouts[(case, name, k)])["objective_values"][name]
+                    own = describe(case, layouts[(case, name, k)], tm)["objective_values"][name]
                     if min(v[name] for v in values) < own * (1 - 1e-3):
-                        again.append((case, name, k, known))
+                        again.append((case, tm, name, k, known))
         for case, name, k, stations, value, seconds in pool.imap_unordered(run_job, again):
             candidates = [stations] + [layouts[(case, n, k)] for n in NAMES]
-            layouts[(case, name, k)] = min(candidates, key=lambda s: describe(case, s)["objective_values"][name])
+            layouts[(case, name, k)] = min(candidates, key=lambda s: describe(case, s, tm)["objective_values"][name])
             print(f"[{case} {name} k={k}] re-run seeded ({seconds:.0f} s)", flush=True)
 
-    results = {"de": DE, "counts": list(COUNTS), "cases": {}}
+    results = {"de": DE, "counts": list(COUNTS), "tracker_model": tm, "cases": {}}
     for case in cases:
-        entry = {"layouts": {f"{name}|{k}": describe(case, layouts[(case, name, k)]) for name in NAMES for k in COUNTS}}
+        entry = {"layouts": {f"{name}|{k}": describe(case, layouts[(case, name, k)], tm) for name in NAMES for k in COUNTS}}
         risk = {name: {k: entry["layouts"][f"{name}|{k}"]["objective_values"]["C"] for k in COUNTS} for name in NAMES}
         entry["risk_by_objective_and_count"] = risk
         entry["risk_ratio_to_C"] = {name: {k: risk[name][k] / risk["C"][k] for k in COUNTS} for name in ("A0", "A1")}

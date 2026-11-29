@@ -9,10 +9,7 @@ printed on every table, figure and log record.
 from dataclasses import asdict, dataclass
 from typing import Any, Dict, Optional
 
-from instruments.laser_tracker import LaserTracker
-from instruments.npl_model import NPLErrorParameters
-
-TRACKER_MODELS = ("noise_only", "npl_residual")
+from instruments.laser_tracker import TRACKER_MODELS, LaserTracker, planning_tracker
 DECISION_RULES = ("simple", "best")
 ELEVATION_LIMITS = ("none", "api_t3")
 
@@ -89,11 +86,7 @@ class ReviewSettings:
         return dict(maxiter=self.de_maxiter, popsize=self.de_popsize, tol=self.de_tol, workers=1)
 
     def build_tracker(self) -> LaserTracker:
-        floor_m = self.systematic_floor_um * 1e-6
-        if self.tracker_model == "noise_only":
-            return LaserTracker(systematic_std_m=floor_m)
-        return LaserTracker(systematic_std_m=floor_m, geometric_params=NPLErrorParameters.hughes_2011_residual(),
-                            floor_excludes_geometric_parameters=floor_m > 0.0)
+        return planning_tracker(self.tracker_model, self.systematic_floor_um * 1e-6)
 
     def tracker_label(self) -> str:
         """One line for a table or figure caption."""

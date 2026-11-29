@@ -29,6 +29,15 @@ under that objective, the search is re-run seeded with all known layouts (a GA
 finds a good plan, not provably the best) and the better of the two is kept.
 Writes results/cell_results.json, with `_datum`, `_<anchor>` and `_no_network`
 suffixes for the variants.
+
+`--tracker` names the instrument model (`instruments.laser_tracker.planning_tracker`).
+It defaults to "noise_only", the model every saved results/cell_results*.json was
+computed with, so a run without it reproduces those files; "npl_residual" adds the
+NPL geometric parameters in consider mode and writes `_npl_residual` files.
+`--marginal-process typical` replaces the marginal cluster's prior (+38 um / 3 um,
+`planning.experiment.MARGINAL_CLUSTER`, the "stress" case) with +10 um / 10 um at
+the same Cpk 1.33 (`review.scene.MARGINAL_PROCESSES`) and writes `_typical` files.
+Both choices are recorded in the JSON.
 """
 import os
 
@@ -47,7 +56,9 @@ from planning.cell import (
     CellLayoutScorer, CellRiskModel, DatumCellScorer, MaxUncertaintyObjective, RiskObjective, factory_cell_scenario,
     layout_poses, measurement_time_minutes, search_cell_layout, standard_objectives,
 )
-from planning.experiment import LONG_PART_GA_HEIGHT_BOUNDS_M, long_part_track
+from instruments.laser_tracker import TRACKER_MODELS, planning_tracker
+from planning.experiment import LONG_PART_GA_HEIGHT_BOUNDS_M, long_part_track, with_marginal_prior
+from review.scene import MARGINAL_PROCESSES
 
 RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 COUNTS = (1, 2, 3, 4, 5, 6)
@@ -61,14 +72,34 @@ RISK_MODELS.update({f"best|n{n}": (n, "best") for n in BUILDS})
 _CACHE = {}
 
 
+def build_scenario(anchor, with_network, tracker_model, marginal_process):
+    """The cell as configured. `marginal_process` "stress" keeps the scenario's own
+    marginal prior; "typical" swaps in `review.scene.MARGINAL_PROCESSES["typical"]`."""
+    track = long_part_track()
+    anchor_s = None if anchor == "minus_x_tip" else track.tip_plus_x_s_m
+    scenario = factory_cell_scenario(anchor_s_m=anchor_s, track=track, with_reference_network=with_network,
+                                     tracker=planning_tracker(tracker_model))
+    if marginal_process != "stress":
+        scenario = with_marginal_prior(scenario, MARGINAL_PROCESSES[marginal_process]["prior"])
+    return track, scenario
+
+
+def output_suffix(frame, anchor, with_network, tracker_model, marginal_process):
+    """The file-name suffix. The defaults (noise_only, stress) give the names the
+    saved results already have; any other choice adds to the name, so a rerun with
+    another model never overwrites them."""
+    return (("_datum" if frame == "datum" else "") + ("" if anchor == "minus_x_tip" or frame == "datum" else f"_{anchor}")
+            + ("" if with_network else "_no_network") + ("" if tracker_model == "noise_only" else f"_{tracker_model}")
+            + ("" if marginal_process == "stress" else f"_{marginal_process}"))
+
+
 def context(config):
-    """`config` = (anchor, frame, with_network). Built once in the parent and handed
-    to the workers (`_init`), because the risk tables take minutes to build."""
+    """`config` = (anchor, frame, with_network, tracker_model, marginal_process).
+    Built once in the parent and handed to the workers (`_init`), because the risk
+    tables take minutes to build."""
     if config not in _CACHE:
-        anchor, frame, with_network = config
-        track = long_part_track()
-        anchor_s = None if anchor == "minus_x_tip" else track.tip_plus_x_s_m
-        scenario = factory_cell_scenario(anchor_s_m=anchor_s, track=track, with_reference_network=with_network)
+        anchor, frame, with_network, tracker_model, marginal_process = config
+        track, scenario = build_scenario(anchor, with_network, tracker_model, marginal_process)
         objectives = dict(standard_objectives(scenario))
         objectives["T"] = MaxUncertaintyObjective()
         models = {name: CellRiskModel.build(scenario, n, rule) for name, (n, rule) in RISK_MODELS.items()}
@@ -125,14 +156,18 @@ def main():
     parser.add_argument("--anchor", choices=("minus_x_tip", "plus_x_tip"), default="minus_x_tip")
     parser.add_argument("--frame", choices=("anchor", "datum"), default="anchor")
     parser.add_argument("--no-network", action="store_true", help="the same cell without the reference nests")
+    parser.add_argument("--tracker", choices=TRACKER_MODELS, default="noise_only",
+                        help="instrument model (default noise_only: what the saved results used)")
+    parser.add_argument("--marginal-process", choices=sorted(MARGINAL_PROCESSES), default="stress",
+                        help="the marginal cluster's prior (default stress: +38 um / 3 um, as the saved results)")
     args = parser.parse_args()
     anchor = args.anchor
-    config = (args.anchor, args.frame, not args.no_network)
-    suffix = ("_datum" if args.frame == "datum" else "") + ("" if anchor == "minus_x_tip" or args.frame == "datum" else f"_{anchor}") \
-        + ("_no_network" if args.no_network else "")
+    config = (args.anchor, args.frame, not args.no_network, args.tracker, args.marginal_process)
+    suffix = output_suffix(args.frame, anchor, not args.no_network, args.tracker, args.marginal_process)
     path = RESULTS_DIR / f"cell_results{suffix}.json"
     track, scenario, objectives, models = context(config)
     results = {"anchor": anchor if args.frame == "anchor" else None, "frame": args.frame, "reference_network": not args.no_network,
+               "tracker_model": args.tracker, "marginal_process": args.marginal_process,
                "de": DE, "counts": list(COUNTS), "builds": list(BUILDS),
                "n_targets": int(len(scenario.target_points_m)), "risk_models": list(RISK_MODELS),
                "unmeasured_risk": {m: model.unmeasured_total() for m, model in models.items()}, "layouts": {}, "reseeded": []}
