@@ -8,6 +8,8 @@ Part B: Journal of Engineering Manufacture, special issue "Digital Twin and Edge
 Industrial Process Optimization" (topic: Human-Machine Collaborative Twins for Intelligent Manufacturing
 Decision-Making; submissions 1 January to 31 August 2027). Editable document:
 https://claude.ai/artifact/FtGdLkHDq259vprXthPuDu (export to Word, PDF or Markdown from there).
+`tierney_maropoulos_partb_draft.docx` is a Word export of it (30 Nov 2026): equations converted to native
+Word equations with pandoc, the document app's header and chart provenance captions removed.
 
 It **replaces** the earlier draft below (same chain, same cell), retargeted and rerun under the current
 planning defaults; the two must not both be submitted. The industrial partners are anonymised and every
