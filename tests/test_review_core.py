@@ -437,3 +437,14 @@ def test_the_typical_process_gives_a_demo_plan_risk_about_fifty_times_below_the_
     assert [c["u_um"] for c in typical_review.characteristics] == [c["u_um"] for c in stress_review.characteristics]
     ratio = stress_review.totals["expected_wrong_decisions"] / typical_review.totals["expected_wrong_decisions"]
     assert 30 < ratio < 100 and typical_review.totals["expected_wrong_decisions"] < 0.02
+
+
+def test_scene_from_qif_bytes_takes_the_cells_real_nests_and_the_engineers_clusters():
+    sample = Path(__file__).resolve().parent.parent / "scenes" / "qif" / "SheetMetal_QIF_Results_6_samples.QIF"
+    qif = sample.read_bytes()
+    nests = np.array([[-2.0, 4.0, 1.0], [-2.0, -4.0, 1.0], [3.0, 5.0, 2.5], [3.0, -5.0, 2.5]])
+    first = next(iter(read_qif(qif).characteristics.values()))
+    scene = ReviewScene.from_qif_bytes(qif, "sample", reference_nests_m=nests, cluster_overrides={first.id: "mine"})
+    assert len(scene.scenario.target_points_m) == scene.n_part_targets + 4
+    assert "mine" in scene.clusters
+    assert any("4 nests supplied" in n for n in scene.notes)

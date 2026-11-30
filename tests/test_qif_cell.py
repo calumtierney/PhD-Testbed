@@ -7,6 +7,8 @@ makes on a real file and on small documents written for the purpose.
 """
 from pathlib import Path
 
+import dataclasses
+
 import numpy as np
 import pytest
 
@@ -239,3 +241,100 @@ def test_describe_layout_is_what_plan_qif_cell_reports_for_the_same_stations(she
     for key in ("stations", "u_um", "tur", "worst_tur", "risk", "total_risk", "n_shots", "time_min"):
         assert again[key] == entry[key], key
     assert again["objective_values"] == {}  # none asked for
+
+
+# -- real reference network and cluster override --------------------------------------------------
+def test_a_supplied_reference_network_replaces_the_rule_drawn_one():
+    doc = read_qif(SAMPLE)
+    rule_based = build_qif_cell(doc)
+    nests = np.array([[-2.0, 4.0, 1.0], [-2.0, -4.0, 1.0], [3.0, 5.0, 2.5], [3.0, -5.0, 2.5], [8.0, 4.5, 1.2]])
+    cell = build_qif_cell(doc, reference_nests_m=nests, placement=rule_based.part_to_cell)
+    got = cell.scenario.target_points_m
+    assert len(got) == cell.n_part_targets + len(nests)
+    np.testing.assert_allclose(got[cell.n_part_targets:], nests, atol=0.0)
+    np.testing.assert_allclose(got[:cell.n_part_targets], rule_based.scenario.target_points_m[:rule_based.n_part_targets])
+    assert any("5 nests supplied" in n and "assumed horizontal" in n for n in cell.notes)
+
+
+def test_nests_without_directions_face_the_part_horizontally_and_given_directions_are_normalised():
+    doc = read_qif(SAMPLE)
+    placement = build_qif_cell(doc).part_to_cell
+    nests = np.array([[-2.0, 4.0, 1.0], [-2.0, -4.0, 1.0], [9.0, 0.0, 2.0]])
+    cell = build_qif_cell(doc, reference_nests_m=nests, placement=placement)
+    facing = cell.scenario.target_normals_m[cell.n_part_targets:]
+    np.testing.assert_allclose(np.linalg.norm(facing, axis=1), 1.0, atol=1e-12)
+    assert np.all(facing[:, 2] == 0.0)                      # horizontal
+    centre = cell.scenario.target_points_m[:cell.n_part_targets].mean(axis=0)
+    for nest, f in zip(nests, facing):
+        assert np.dot(f[:2], centre[:2] - nest[:2]) > 0     # toward the part
+    given = np.array([[0.0, 0.0, 5.0], [0.0, -2.0, 0.0], [1.0, 0.0, 0.0]])
+    cell = build_qif_cell(doc, reference_nests_m=nests, reference_nest_normals=given, placement=placement)
+    got = cell.scenario.target_normals_m[cell.n_part_targets:]
+    np.testing.assert_allclose(got, [[0, 0, 1], [0, -1, 0], [1, 0, 0]], atol=1e-12)
+    assert not any("assumed horizontal" in n for n in cell.notes)
+
+
+@pytest.mark.parametrize("nests, normals, message", [
+    (np.zeros((2, 3)), None, "at least three"),
+    (np.zeros((4, 2)), None, r"\(n, 3\)"),
+    (np.array([[0, 0, 0], [1, 0, 0], [np.nan, 0, 0.0]]), None, "finite"),
+    (np.array([[0, 0, 0], [1, 0, 0], [2, 1, 0.0]]), np.zeros((2, 3)), "same shape"),
+    (np.array([[0, 0, 0], [1, 0, 0], [2, 1, 0.0]]), np.zeros((3, 3)), "cannot be zero"),
+])
+def test_a_bad_reference_network_is_refused(nests, normals, message):
+    with pytest.raises(ValueError, match=message):
+        build_qif_cell(read_qif(SAMPLE), reference_nests_m=nests, reference_nest_normals=normals)
+
+
+def test_cluster_override_replaces_the_rule_and_is_reported(sheet_metal_cell):
+    doc = read_qif(SAMPLE)
+    default = sheet_metal_cell
+    names = {p.name: p for p in default.planned}
+    first_two = [p for p in default.planned][:2]
+    ids = {c.name: c.id for c in doc.characteristics.values()}
+    overrides = {ids[p.name]: "engineer's cluster" for p in first_two}
+    cell = build_qif_cell(doc, cluster_overrides=overrides)
+    by_name = {p.name: p for p in cell.planned}
+    assert all(by_name[p.name].cluster == "engineer's cluster" for p in first_two)
+    summary = {c.name: c for c in cell.clusters}["engineer's cluster"]
+    assert set(summary.members) == {p.name for p in first_two}
+    # everyone else keeps the default rule's cluster
+    for p in default.planned[2:]:
+        assert by_name[p.name].cluster == names[p.name].cluster
+    # the override is in the notes
+    assert any("overridden for 2" in n for n in cell.notes)
+
+
+def test_pooling_into_one_cluster_pools_the_deviations_over_every_member():
+    doc = read_qif(SAMPLE)
+    cell = build_qif_cell(doc)
+    ids = {c.name: c.id for c in doc.characteristics.values()}
+    everything = {ids[p.name]: "all together" for p in cell.planned}
+    pooled = build_qif_cell(doc, cluster_overrides=everything)
+    assert [c.name for c in pooled.clusters] == ["all together"]
+    assert set(pooled.clusters[0].members) == {p.name for p in cell.planned}
+    assert pooled.clusters[0].n_builds == 6
+
+
+def test_a_placeholder_pooled_across_tolerances_is_set_against_the_tightest():
+    doc = read_qif(SAMPLE)
+    doc_cell = build_qif_cell(doc)
+    ids = {c.name: c.id for c in doc.characteristics.values()}
+    halves = {p.name: p.tolerance_half_width_m for p in doc_cell.planned}
+    tight, loose = min(halves, key=halves.get), max(halves, key=halves.get)
+    assert halves[tight] < halves[loose]
+    # strip the earlier inspections so the cluster is a placeholder
+    for key, feature in list(doc.features.items()):
+        doc.features[key] = dataclasses.replace(feature, measured_locations_m=())
+    pooled = build_qif_cell(doc, cluster_overrides={ids[tight]: "x", ids[loose]: "x"})
+    cluster = {c.name: c for c in pooled.clusters}["x"]
+    assert cluster.n_builds is None and "PLACEHOLDER" in cluster.source and "tightest member" in cluster.source
+    assert cluster.std_m == pytest.approx(halves[tight] / (3.0 * pooled.rules.default_cpk))
+
+
+def test_an_override_naming_an_unplanned_characteristic_is_an_error_not_ignored():
+    with pytest.raises(ValueError, match="not planned in this scope: nope"):
+        build_qif_cell(read_qif(SAMPLE), cluster_overrides={"nope": "x"})
+    ids = [c.id for c in read_qif(SAMPLE).characteristics.values()]
+    with pytest.raises(ValueError, match="cannot be empty"):
+        build_qif_cell(read_qif(SAMPLE), cluster_overrides={ids[0]: "  "})

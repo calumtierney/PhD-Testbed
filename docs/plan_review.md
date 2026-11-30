@@ -221,7 +221,8 @@ known, from a real export of a real plan:
   * **target naming**: what a station's measured targets are called and how those names map to QIF features and characteristics (the
     review recognises a characteristic's name, its feature's name, `nest_<k>` and `part_target_<i>`);
   * the instrument's identity per station (one tracker or several), the face of each reading, and the measurement order;
-  * from the cell: the real reference-network nest positions, the part's placement, and the process data for the clusters
+  * from the cell: the real reference-network nest positions (the scene now accepts them: `reference_nests_m`, in the cell's frame),
+    the part's placement, and the process data for the clusters
     (without it the statistics are placeholders and the risk figures illustrative).
 
 ## Porting to Qt

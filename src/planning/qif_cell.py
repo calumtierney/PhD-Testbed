@@ -72,7 +72,7 @@ inspections the cluster gets a centred placeholder at `CellRules.default_cpk`,
 marked as such: risk numbers from a placeholder are illustrative only.
 """
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -238,6 +238,30 @@ def _apply(matrix: np.ndarray, points: np.ndarray) -> np.ndarray:
 
 
 # -- building the cell -------------------------------------------------------------------
+def _supplied_nests(points_m: np.ndarray, normals: Optional[np.ndarray], part_centre_m: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """Validate a supplied reference network and give every nest a unit facing direction (cell frame)."""
+    points = np.asarray(points_m, dtype=float)
+    if points.ndim != 2 or points.shape[1] != 3 or not np.all(np.isfinite(points)):
+        raise ValueError("reference_nests_m must be an (n, 3) array of finite coordinates in metres")
+    if len(points) < 3:
+        raise ValueError(f"reference_nests_m has {len(points)} nests; at least three are needed to tie stations together")
+    if normals is None:
+        toward = part_centre_m[None, :] - points
+        toward[:, 2] = 0.0
+        length = np.linalg.norm(toward, axis=1)
+        toward[length < 1e-9] = (1.0, 0.0, 0.0)
+        facing = toward / np.maximum(np.linalg.norm(toward, axis=1), 1e-12)[:, None]
+    else:
+        facing = np.asarray(normals, dtype=float)
+        if facing.shape != points.shape or not np.all(np.isfinite(facing)):
+            raise ValueError("reference_nest_normals must have the same shape as reference_nests_m")
+        length = np.linalg.norm(facing, axis=1)
+        if np.any(length < 1e-9):
+            raise ValueError("reference_nest_normals: a nest's facing direction cannot be zero")
+        facing = facing / length[:, None]
+    return points, facing
+
+
 def _classify(c: QifCharacteristic, doc: QifDocument) -> Tuple[Optional[str], str]:
     """`(mapping, reason)`: mapping is "profile", "position_axis",
     "position_sphere" or None (not planned, for `reason`)."""
@@ -286,12 +310,30 @@ def build_qif_cell(
     alignment: str = "auto",
     tracker: Optional[LaserTracker] = None,
     with_reference_network: bool = True,
+    reference_nests_m: Optional[np.ndarray] = None,
+    reference_nest_normals: Optional[np.ndarray] = None,
+    cluster_overrides: Optional[Mapping[str, str]] = None,
 ) -> QifCell:
     """Build the cell for one part or assembly of a QIF document (`scope_id`
     from `doc.scope_names()`; None = the document's root). See the module
     docstring for every decision made here. `alignment`: "auto", "datums" or
     "best_fit". `obstacle_part_frame`: a mesh in the file's coordinates, in
-    metres, that blocks sight lines (the part itself, a jig)."""
+    metres, that blocks sight lines (the part itself, a jig).
+
+    `reference_nests_m`: the cell's real reference-network nests, (n, 3), in the
+    **cell's** coordinates, metres (the same frame as `placement`'s output). They
+    replace the rule-drawn nests (`CellRules`), which are placeholders. Each nest's
+    outward-facing direction is `reference_nest_normals` (n, 3); if omitted a
+    nest faces horizontally toward the part's centre, which is a stated guess, not
+    a measurement (the incidence-angle limit uses it). Ignored with
+    `with_reference_network=False`.
+
+    `cluster_overrides`: {QIF characteristic id: cluster label}. The default
+    clustering is a rule (same type, tolerance, datum frame and part), which can
+    put unlike features together; an engineer's call replaces it here. Every
+    characteristic with the same label shares one process prior. Ids the file
+    does not contain, or that are not planned, are an error, not silently
+    ignored."""
     if alignment not in ("auto", "datums", "best_fit"):
         raise ValueError(f"alignment must be 'auto', 'datums' or 'best_fit', got {alignment!r}")
     notes: List[str] = []
@@ -378,9 +420,15 @@ def build_qif_cell(
                          rules.standoff_m, part_centre_y_m=float((low[1] + high[1]) / 2.0))
     n_part_targets = len(points)
     if with_reference_network:
-        nest_points, nest_normals = reference_nests_for_track(
-            track, float(high[2]), rules.nest_row_beyond_track_m, rules.nest_pillar_spacing_m, rules.nest_overhang_m,
-            rules.nest_end_beyond_loop_m, rules.nest_end_half_spacing_m, rules.nest_low_height_m, rules.nest_above_part_m)
+        if reference_nests_m is None:
+            nest_points, nest_normals = reference_nests_for_track(
+                track, float(high[2]), rules.nest_row_beyond_track_m, rules.nest_pillar_spacing_m, rules.nest_overhang_m,
+                rules.nest_end_beyond_loop_m, rules.nest_end_half_spacing_m, rules.nest_low_height_m, rules.nest_above_part_m)
+        else:
+            nest_points, nest_normals = _supplied_nests(reference_nests_m, reference_nest_normals, points.mean(axis=0))
+            notes.append(f"reference network: {len(nest_points)} nests supplied for the cell, in the cell's own frame"
+                         + ("" if reference_nest_normals is not None else
+                            "; their facing directions were not supplied and are assumed horizontal, toward the part's centre"))
         points, normals = np.vstack([points, nest_points]), np.vstack([normals, nest_normals])
     index_of = {f: i for i, f in enumerate(feature_order)}
     datum_indices = tuple(index_of[f] for f in datum_feature_ids) if use_datums else tuple(
@@ -388,16 +436,25 @@ def build_qif_cell(
 
     # 1 (continued) and 6: tolerances, clusters, process knowledge
     part_names = {p.id: p.name for p in doc.parts.values()}
+    overrides = dict(cluster_overrides or {})
+    unplanned = sorted(set(overrides) - {c.id for c, _ in planned_specs})
+    if unplanned:
+        raise ValueError(f"cluster_overrides names characteristic ids that are not planned in this scope: {', '.join(unplanned)}")
+    if any(not str(label).strip() for label in overrides.values()):
+        raise ValueError("cluster_overrides: a cluster label cannot be empty")
     members: Dict[str, List[Tuple[QifCharacteristic, str]]] = {}
     for c, mapping in planned_specs:
         half_um = c.tolerance_m / 2.0 * 1e6
         frame = "|".join(c.datum_labels) if c.datum_labels else "no datums"
         part = part_names.get(doc.part_of_feature(c.feature_ids[0]) or "", "")
-        key = f"{c.kind} +-{half_um:g} um [{frame}]" + (f" on {part}" if part and len(doc.parts) > 1 else "")
+        key = (str(overrides[c.id]).strip() if c.id in overrides else
+               f"{c.kind} +-{half_um:g} um [{frame}]" + (f" on {part}" if part and len(doc.parts) > 1 else ""))
         members.setdefault(key, []).append((c, mapping))
+    if overrides:
+        notes.append(f"cluster membership overridden for {len(overrides)} characteristic(s); the rest follow the default rule")
     clusters, knowledge = [], {}
     for key, group in members.items():
-        half = group[0][0].tolerance_m / 2.0
+        half = min(c.tolerance_m for c, _ in group) / 2.0  # a placeholder is set against the tightest member
         deviations, n_builds = [], 0
         for c, mapping in group:
             feature = doc.features[c.feature_ids[0]]
@@ -424,7 +481,8 @@ def build_qif_cell(
             std_m = half / (3.0 * rules.default_cpk)
             knowledge[key] = ProcessKnowledge.known(0.0, std_m)
             clusters.append(ClusterSummary(key, tuple(c.name for c, _ in group), 0.0, std_m, None,
-                                           f"PLACEHOLDER: no earlier inspections in the file; centred, Cpk {rules.default_cpk} assumed"))
+                                           f"PLACEHOLDER: no earlier inspections in the file; centred, Cpk {rules.default_cpk} assumed"
+                                           + (" against the tightest member's tolerance" if len({c.tolerance_m for c, _ in group}) > 1 else "")))
     if any(c.n_builds is None for c in clusters):
         notes.append("some clusters have no process data and use a placeholder capability: their risk figures are illustrative")
 

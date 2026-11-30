@@ -24,7 +24,7 @@ that is neither. How a measurement package names its targets is not known here
 share, is an error the review reports, never a guess.
 """
 from dataclasses import dataclass, replace
-from typing import Dict, Optional, Tuple
+from typing import Dict, Mapping, Optional, Tuple
 
 import numpy as np
 
@@ -107,11 +107,15 @@ class ReviewScene:
 
     @classmethod
     def from_qif_bytes(cls, qif: bytes, label: str, stl: Optional[bytes] = None, stl_metres_per_unit: Optional[float] = None,
-                       scope_id: Optional[str] = None, up_axis: str = "z", alignment: str = "auto", placement: Optional[np.ndarray] = None
-                       ) -> "ReviewScene":
+                       scope_id: Optional[str] = None, up_axis: str = "z", alignment: str = "auto", placement: Optional[np.ndarray] = None,
+                       reference_nests_m: Optional[np.ndarray] = None, reference_nest_normals: Optional[np.ndarray] = None,
+                       cluster_overrides: Optional[Mapping[str, str]] = None) -> "ReviewScene":
         """A scene from a QIF document held in memory (an upload) and, optionally, the part's STL (in the file's coordinates, scaled
         by `stl_metres_per_unit`, default the QIF file's own unit) to block sight lines. Nothing is written to disk.
         `placement` (4x4, file to cell) is *assumed* by `planning.qif_cell.default_placement` when not given, and the scene says so.
+        `reference_nests_m` (and `reference_nest_normals`) are the cell's real nests, in the cell's frame; `cluster_overrides` is
+        {QIF characteristic id: cluster label}. Both are described at `planning.qif_cell.build_qif_cell`; without them the
+        rule-drawn placeholder network and the default clustering rule apply, and the scene's notes say so.
         Raises what `read_qif` and `build_qif_cell` raise (e.g. a document with nothing the chain can plan)."""
         doc = read_qif(qif)
         obstacle = None
@@ -119,7 +123,9 @@ class ReviewScene:
             mesh = load_stl_bytes(stl)
             scale = stl_metres_per_unit if stl_metres_per_unit is not None else doc.metres_per_unit
             obstacle = TriangleMesh(mesh.vertices_m * scale, mesh.faces)
-        cell = build_qif_cell(doc, scope_id=scope_id, up_axis=up_axis, obstacle_part_frame=obstacle, alignment=alignment, placement=placement)
+        cell = build_qif_cell(doc, scope_id=scope_id, up_axis=up_axis, obstacle_part_frame=obstacle, alignment=alignment, placement=placement,
+                              reference_nests_m=reference_nests_m, reference_nest_normals=reference_nest_normals,
+                              cluster_overrides=cluster_overrides)
         return cls.from_qif_cell(cell, label)
 
     @classmethod

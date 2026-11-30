@@ -49,8 +49,12 @@ Three things follow that are worth knowing before trusting a plan:
 * **Every rule is a placeholder** for a real cell (standoff, pillar spacing,
   station heights, jig height): `TODO(source)`. A real cell has fixed
   monuments; the right input there is the cell's own nest coordinates, not a
-  rule. That is a small change (pass the nests in) and should replace the rule
-  once a real layout is available.
+  rule. **That input now exists**: `build_qif_cell(..., reference_nests_m=,
+  reference_nest_normals=)` (and `ReviewScene.from_qif_bytes`), in the cell's own
+  frame, replacing the rule-drawn network. Nests without facing directions are
+  assumed to face horizontally toward the part, and the cell's notes say so. The
+  station *track* is still rule-drawn: a real cell's allowed station positions are
+  not an input yet.
 * **Small parts are not this instrument's job.** Below 2 m (CLAUDE.md §1) the
   cell says so. The plan is still computed, since it exercises the pipeline.
 
@@ -91,7 +95,12 @@ features on one part are not independent draws.
 Two cautions. The rule can put unlike features together: in the sample, four
 +-0.75 mm points pool to a standard deviation of 0.45 mm because they sit at
 different offsets. An engineer would split them. Cluster membership is
-reported for exactly that reason and should be overridable (not built yet).
+reported for exactly that reason, and can be overridden:
+`build_qif_cell(..., cluster_overrides={qif_characteristic_id: label})`. Every
+characteristic given the same label shares one prior, pooled over all of them.
+An id that is not planned is an error. A placeholder prior for a cluster that
+mixes tolerances is set against its tightest member (and the cluster's source
+text says so).
 And the characteristic values in the sample's results contain a duplicate
 zero-valued entry per item, so they are not used; feature locations are.
 
