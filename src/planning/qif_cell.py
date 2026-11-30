@@ -15,12 +15,18 @@ measured point judged along the direction(s) its tolerance constrains
     +- half the zone width. This is exact.
   * `Position` with a diametrical zone on a feature with a location and an axis
     or normal (a hole) -> `PositionTolerance` across that axis. The zone is
-    round; the risk model is one-dimensional. The hole is therefore judged on
-    its deviation along one direction against +- half the zone diameter, with
-    the measurement uncertainty of the worst-measured direction across the
-    axis. That understates how often a round zone is violated and is marked
-    `approximate` on every such characteristic. A two-dimensional risk
-    calculation is the proper fix and belongs in `risk`, not here.
+    round, and it is priced as round: `risk.decision_2d` takes both tracker
+    standard deviations across the axis and a circular process (bivariate
+    Student-t from n builds). The earlier one-dimensional reading understated
+    how often a hole is out of position (about five times at Cpk 1.33) and
+    overstated the measurement error (it used the worse of the two across-axis
+    directions); see `risk.decision_2d` for which wins on the sample. Such a
+    characteristic has `round_zone_2d` set. Limits: the simple acceptance rule
+    only (asking for "best" prices these under "simple", and says so); the
+    process is circular about its mean, and its bias is priced at the worse of
+    two extreme orientations; a cluster that mixes round zones with other kinds
+    (after a manual override) falls back to the one-dimensional reading and is
+    marked `approximate`.
   * `Position` with a spherical zone -> the same, in three directions.
   * Everything else is skipped with a reason: sizes (a diameter is not a
     location), form and orientation tolerances and surface profiles of whole
@@ -86,11 +92,12 @@ from instruments.laser_tracker import LaserTracker, default_planning_tracker
 from interchange.qif import QifCharacteristic, QifDocument
 from planning.cell import (
     CellRiskModel, MaxUncertaintyObjective, PartFrameScorer, RiskObjective, TraceObjective, WeightedUncertaintyObjective,
-    build_risk_curve, layout_poses, measurement_time_minutes, reference_nests_for_track, search_cell_layout,
+    build_risk_curve, build_risk_surface, layout_poses, measurement_time_minutes, reference_nests_for_track, search_cell_layout,
 )
 from planning.candidates import levelled_orientation
 from planning.objectives import PlanningScenario
 from risk.decision import ProcessKnowledge
+from risk.decision_2d import Process2D
 from risk.jcgm106 import ClusterAssignment, DecisionRule, FeatureCluster, ProcessPrior
 
 SIZE_KINDS = {"Diameter", "Radius", "Width", "Length", "Height", "Depth", "Thickness", "SphericalDiameter", "SphericalRadius",
@@ -132,6 +139,7 @@ class PlannedCharacteristic:
     tolerance_half_width_m: float
     cluster: str
     approximate: bool           # a round or spherical zone judged in one dimension (see the module docstring)
+    round_zone_2d: bool = False # a round zone priced in two dimensions (`risk.decision_2d`): not approximate
 
 
 @dataclass(frozen=True)
@@ -160,26 +168,38 @@ class QifCell:
     alignment: str
     n_part_targets: int
     rules: CellRules = field(default_factory=CellRules)
+    knowledge_2d: Dict[str, Process2D] = field(default_factory=dict)   # by cluster name: clusters of round zones only
 
     def scorer(self, require_all_characteristics: bool = True) -> PartFrameScorer:
         return PartFrameScorer(self.scenario, self.datum_indices, require_all_characteristics)
 
-    def risk_model(self, rule: str = "simple") -> CellRiskModel:
+    def risk_model(self, rule: str = "simple", workers: int = 1) -> CellRiskModel:
         """Total decision risk against each characteristic's uncertainty, from
         each cluster's process knowledge. `rule`: "simple" (accept inside the
         tolerance limits) or "best" (accept when the part is more likely
         conforming than not). The two agree closely when the uncertainty is
         small against the tolerance; "best" takes minutes to tabulate for
         process knowledge from few builds (about four minutes for the sheet-
-        metal sample's six clusters), "simple" about a second."""
-        curves = {}
+        metal sample's six clusters), "simple" about a second. A round hole-position
+        zone is priced in two dimensions under the simple rule whichever `rule` is
+        asked (`CellRiskModel.notes` says so); each such surface takes about a
+        minute to tabulate for a process from few builds."""
+        curves, notes = {}, []
         for p in self.planned:
-            key = (p.cluster, p.tolerance_half_width_m)
-            if key not in curves:
+            key = (p.cluster, p.tolerance_half_width_m, p.round_zone_2d)
+            if key in curves:
+                continue
+            if p.round_zone_2d:
+                curves[key] = build_risk_surface(self.knowledge_2d[p.cluster], p.tolerance_half_width_m, workers=workers)
+            else:
                 curves[key] = build_risk_curve(self.knowledge[p.cluster], -p.tolerance_half_width_m,
                                                p.tolerance_half_width_m, rule)
+        if rule == "best" and any(p.round_zone_2d for p in self.planned):
+            notes.append("rule 'best' is not available for a round zone in two dimensions: those characteristics are priced under "
+                         "the simple rule (accept inside the zone), which is never cheaper than 'best' would be")
         return CellRiskModel(tuple(p.name for p in self.planned),
-                             tuple(curves[(p.cluster, p.tolerance_half_width_m)] for p in self.planned), f"{rule} rule")
+                             tuple(curves[(p.cluster, p.tolerance_half_width_m, p.round_zone_2d)] for p in self.planned),
+                             f"{rule} rule", tuple(notes))
 
     def summary(self) -> dict:
         size = self.envelope_max_m - self.envelope_min_m
@@ -452,10 +472,11 @@ def build_qif_cell(
         members.setdefault(key, []).append((c, mapping))
     if overrides:
         notes.append(f"cluster membership overridden for {len(overrides)} characteristic(s); the rest follow the default rule")
-    clusters, knowledge = [], {}
+    clusters, knowledge, knowledge_2d = [], {}, {}
     for key, group in members.items():
         half = min(c.tolerance_m for c, _ in group) / 2.0  # a placeholder is set against the tightest member
-        deviations, n_builds = [], 0
+        all_round = all(mapping == "position_axis" for _, mapping in group)
+        deviations, n_builds, pairs = [], 0, []
         for c, mapping in group:
             feature = doc.features[c.feature_ids[0]]
             if not feature.measured_locations_m:
@@ -471,15 +492,22 @@ def build_qif_cell(
                 mean = components.mean(axis=0)
                 direction = mean / np.linalg.norm(mean) if np.linalg.norm(mean) > 1e-12 else np.eye(len(basis))[0]
                 deviations.extend(components @ direction)
+                if mapping == "position_axis":  # the same offsets, resolved along the bias and across it, for the 2-D process
+                    across = np.array([-direction[1], direction[0]])
+                    pairs.extend(zip(components @ direction, components @ across))
         deviations = np.array(deviations, dtype=float)
         if n_builds >= 2 and len(deviations) >= 2 and float(np.std(deviations, ddof=1)) > 0.0:
             mean_m, std_m = float(np.mean(deviations)), float(np.std(deviations, ddof=1))
             knowledge[key] = ProcessKnowledge.from_builds(mean_m, std_m, n_builds)
+            if all_round:
+                knowledge_2d[key] = Process2D.from_builds(np.array(pairs), n_builds)
             source = f"{n_builds} measured parts in the file ({len(deviations)} deviations pooled over the cluster)"
             clusters.append(ClusterSummary(key, tuple(c.name for c, _ in group), mean_m, std_m, n_builds, source))
         else:
             std_m = half / (3.0 * rules.default_cpk)
             knowledge[key] = ProcessKnowledge.known(0.0, std_m)
+            if all_round:
+                knowledge_2d[key] = Process2D.known(0.0, std_m)
             clusters.append(ClusterSummary(key, tuple(c.name for c, _ in group), 0.0, std_m, None,
                                            f"PLACEHOLDER: no earlier inspections in the file; centred, Cpk {rules.default_cpk} assumed"
                                            + (" against the tightest member's tolerance" if len({c.tolerance_m for c, _ in group}) > 1 else "")))
@@ -505,13 +533,20 @@ def build_qif_cell(
         cluster = summary_of[cluster_of[c.id]]
         assignments[name] = ClusterAssignment(name, FeatureCluster(cluster.name, ProcessPrior(cluster.mean_m, cluster.std_m)), 1.0)
         decision_rules[name] = DecisionRule.from_zone_width(c.tolerance_m)
+        round_2d = mapping == "position_axis" and cluster.name in knowledge_2d
         planned.append(PlannedCharacteristic(name, c.id, c.kind, feature.name, target, c.tolerance_m / 2.0, cluster.name,
-                                             approximate=mapping != "profile"))
+                                             approximate=mapping != "profile" and not round_2d, round_zone_2d=round_2d))
         if c.material_condition in ("MAXIMUM", "LEAST"):
             notes.append(f"{name}: a material-condition modifier gives bonus tolerance, which is ignored (planned at the stated value)")
+    if any(p.round_zone_2d for p in planned):
+        notes.append(f"{sum(p.round_zone_2d for p in planned)} hole position(s) are priced against their round zone in two dimensions "
+                     "(both tracker standard deviations across the axis; a process from n builds is a bivariate Student-t, n-1 degrees "
+                     "of freedom, circular about its mean; a biased process is priced at the worse of the two extreme orientations of "
+                     "its bias against the tracker's long axis)")
     if any(p.approximate for p in planned):
-        notes.append("position characteristics have a round zone but are judged in one dimension (worst-measured direction "
-                     "across the axis, +- half the zone diameter): their risk is indicative and understates a round zone's")
+        notes.append("some position characteristics (spherical zones, or in a cluster with other kinds) are judged in one dimension "
+                     "(worst-measured direction, +- half the zone): their risk is indicative and understates a round zone's")
+    if any(p.round_zone_2d or p.approximate for p in planned):
         notes.append("a hole's normal in the file may point into the part; if so the side it can be seen from is wrong here")
 
     anchor_xy = track.position_xy_m(track.tip_minus_x_s_m)
@@ -525,7 +560,7 @@ def build_qif_cell(
     )
     notes.extend(dict.fromkeys(doc.warnings))
     return QifCell(scenario, track, datum_indices, part_to_cell, tuple(planned), tuple(clusters), knowledge, tuple(skipped),
-                   tuple(dict.fromkeys(notes)), low, high, alignment_used, n_part_targets, rules)
+                   tuple(dict.fromkeys(notes)), low, high, alignment_used, n_part_targets, rules, knowledge_2d)
 
 
 # -- planning ----------------------------------------------------------------------------
@@ -562,7 +597,8 @@ def describe_layout(cell: QifCell, stations: Sequence[Sequence], scorer: PartFra
     cell_to_part = np.linalg.inv(cell.part_to_cell)
     poses = layout_poses(stations, scenario, track)
     score = scorer.score(poses)
-    per_risk = model.per_characteristic(score.u_m)
+    minor = score.u_minor_m if score.u_minor_m is not None else np.full(len(score.u_m), np.nan)
+    per_risk = model.per_characteristic(score.u_m, score.u_minor_m)
     tur = half / (2.0 * score.u_m)
     return {
         "stations": [{"s_m": float(s[0]), "height_m": float(s[1]), "segment": s[2],
@@ -570,6 +606,7 @@ def describe_layout(cell: QifCell, stations: Sequence[Sequence], scorer: PartFra
                       "position_file_m": _apply(cell_to_part, p.position_m[None, :])[0].tolist()}
                      for s, p in zip(stations, poses)],
         "u_um": {p.name: float(u * 1e6) for p, u in zip(cell.planned, score.u_m)},
+        "u_minor_um": {p.name: float(u * 1e6) for p, u in zip(cell.planned, minor) if np.isfinite(u)},
         "tur": {p.name: float(t) for p, t in zip(cell.planned, tur)},
         "worst_tur": float(np.min(tur)),
         "risk": {p.name: float(r) for p, r in zip(cell.planned, per_risk)},

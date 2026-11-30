@@ -48,6 +48,7 @@ from review.provenance import digest, git_state, settings_digest, tracker_descri
 from review.scene import ReviewScene, SceneError
 from review.settings import ReviewSettings
 from risk.decision import ProcessKnowledge, best_rule_risk, decision_risk
+from risk.decision_2d import Process2D
 
 REVIEW_SCHEMA_VERSION = 1
 ORIENTATION_CONVENTION = ("each station is a levelled tracker (standing axis vertical) turned to face the centroid of the "
@@ -69,6 +70,7 @@ class ReviewContext:
     scorer: PartFrameScorer
     risk_model: CellRiskModel
     knowledge: Tuple[ProcessKnowledge, ...]
+    process_2d: Tuple[Optional[Process2D], ...]  # a round zone's two-dimensional process, per characteristic (None: one-dimensional)
     context_id: str
     provenance: Dict[str, Any] = field(default_factory=dict)
 
@@ -85,6 +87,7 @@ def build_context(scene: ReviewScene, settings: ReviewSettings, require_all_char
     scorer = PartFrameScorer(scenario, tuple(scene.datum_indices), require_all)
     model = scene.risk_model(settings.decision_rule, settings.n_builds)
     knowledge = scene.process_knowledge(settings.n_builds)
+    process_2d = scene.process_2d()
     summary = scene.summary()
     provenance = {
         "tracker_model": settings.tracker_model, "tracker_label": settings.tracker_label(),
@@ -104,13 +107,14 @@ def build_context(scene: ReviewScene, settings: ReviewSettings, require_all_char
         "reference_network": ("assumed: laid out by rule round the part (planning.qif_cell.CellRules), not the real cell's"
                               if scene.kind == "qif" else "synthetic: the built-in cell's placeholder reference nests"),
         "scene_notes": list(scene.notes),
+        "risk_model_notes": list(model.notes),
         "orientation_convention": ORIENTATION_CONVENTION,
         "first_station": FIRST_STATION_NOTE,
         "time_basis": TIME_BASIS,
         "git": git_state(),
     }
     context_id = digest(summary["scene_hash"], settings.to_dict(), bool(require_all))
-    return ReviewContext(scene, settings, scenario, scorer, model, knowledge, context_id, provenance)
+    return ReviewContext(scene, settings, scenario, scorer, model, knowledge, process_2d, context_id, provenance)
 
 
 # -- the review ---------------------------------------------------------------------------
@@ -251,7 +255,7 @@ def review_with_context(context: ReviewContext, plan: PlanFile) -> PlanReview:
 
     characteristics = totals = None
     if feasible:
-        characteristics, totals = _characteristics_and_totals(context, score.u_m)
+        characteristics, totals = _characteristics_and_totals(context, score.u_m, score.u_minor_m)
     review_provenance = dict(context.provenance)
     # what identifies the physical plan, whatever frame it was written in: cell-frame positions to the nanometre,
     # the instruments, faces and (resolved) target lists, in station order
@@ -266,17 +270,33 @@ def review_with_context(context: ReviewContext, plan: PlanFile) -> PlanReview:
     )
 
 
-def _characteristics_and_totals(context: ReviewContext, u_m: np.ndarray) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+def _characteristics_and_totals(context: ReviewContext, u_m: np.ndarray, u_minor_m: Optional[np.ndarray] = None
+                                ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     scene, settings = context.scene, context.settings
     limits = scene.tolerance_limits_m()
-    curve_risk = context.risk_model.per_characteristic(u_m)  # NaN (unmeasured) costs its unmeasured price
+    curve_risk = context.risk_model.per_characteristic(u_m, u_minor_m)  # NaN (unmeasured) costs its unmeasured price
     rows, pfas, pfrs, exact, unmeasured_cost = [], [], [], [], 0.0
     for k, name in enumerate(scene.characteristic_names):
         lower, upper = float(limits[k, 0]), float(limits[k, 1])
         half = 0.5 * (upper - lower)
         prior = context.knowledge[k]
+        round_process = context.process_2d[k]
         measured = bool(np.isfinite(u_m[k]))
-        if measured:
+        minor = float(u_minor_m[k]) if u_minor_m is not None and np.isfinite(u_minor_m[k]) else float(u_m[k])
+        if round_process is not None:
+            # A round zone: judged in the plane across the hole's axis against |offset| <= half the zone diameter,
+            # with both tracker sigmas (`risk.decision_2d`). Simple acceptance only; the bias's orientation against
+            # the tracker's long axis is not known here, so the worse of the two extremes is priced.
+            if measured:
+                result = round_process.risk(half, np.diag([u_m[k] ** 2, minor ** 2]), fast=True, n_mixture=24)
+                pfa, pfr, acceptance, decision = result.pfa, result.pfr, (-half, half), "measured"
+            else:
+                nonconformance = round_process.nonconformance(half)
+                pfa, pfr, decision = ((nonconformance, 0.0, "accepted unseen") if nonconformance <= 1.0 - nonconformance
+                                      else (0.0, 1.0 - nonconformance, "rejected unseen"))
+                acceptance = (float("nan"), float("nan"))
+                unmeasured_cost += float(curve_risk[k])
+        elif measured:
             if settings.decision_rule == "simple":
                 pfa, pfr = decision_risk(prior, lower, upper, float(u_m[k]))
                 acceptance = (lower, upper)
@@ -294,12 +314,16 @@ def _characteristics_and_totals(context: ReviewContext, u_m: np.ndarray) -> Tupl
             "name": name, "kind": scene.characteristic_kinds[k], "cluster": scene.clusters[k], "measured": measured,
             "decision": decision, "tolerance_half_um": half * 1e6,
             "u_um": _none_if_not_finite(u_m[k] * 1e6) if measured else None,
+            "u_minor_um": _none_if_not_finite(minor * 1e6) if measured and round_process is not None else None,
+            "round_zone": round_process is not None,
             "tur": float(half / (2.0 * u_m[k])) if measured else None,
             "pfa": float(pfa), "pfr": float(pfr), "risk_exact": float(pfa + pfr), "risk": float(curve_risk[k]),
             "acceptance_um": None if not measured or acceptance[0] != acceptance[0] else
             [_none_if_not_finite(acceptance[0] * 1e6), _none_if_not_finite(acceptance[1] * 1e6)],
             "acceptance_note": None if not measured else
-            ("acceptance limits = tolerance limits" if settings.decision_rule == "simple" else
+            ("round zone: accept when the measured offset from nominal is within half the zone diameter (simple rule, in two dimensions)"
+             if round_process is not None else
+             "acceptance limits = tolerance limits" if settings.decision_rule == "simple" else
              "a side without a limit (null) accepts every measured value on that side; both null: no measured value is rejected"),
         })
     pfa_arr, exact_arr = np.array(pfas), np.array(exact)

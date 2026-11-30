@@ -203,6 +203,16 @@ def _chain_for(context: ReviewContext, plan, review: PlanReview, pattern, k: int
         "margin_to_nearer_limit_um": float(min(limits[1] - comp.mean_m, comp.mean_m - limits[0]) * 1e6) if len(prior.components) == 1 else None,
         "nonconformance": float(prior.nonconformance(limits[0], limits[1])),
     }
+    round_process = context.process_2d[k]
+    if round_process is not None:  # a round zone: the one-dimensional prior above is not what was priced
+        out["decision"].update({
+            "prior": (f"round zone, two dimensions: process circular about a mean offset of {round_process.bias_m * 1e6:.1f} um, spread "
+                      f"{round_process.scale_m * 1e6:.1f} um per axis, "
+                      + ("known exactly" if round_process.dof is None else f"Student-t, {round_process.dof:g} degrees of freedom")
+                      + f"; tracker sigmas {row['u_um']:.2f} and {row['u_minor_um']:.2f} um across the axis"),
+            "tolerance_um": [-half * 1e6, half * 1e6], "normal_prior": round_process.dof is None, "cpk": None,
+            "margin_to_nearer_limit_um": None, "nonconformance": float(round_process.nonconformance(half)), "round_zone": True,
+        })
     return out
 
 
@@ -218,6 +228,9 @@ def _drivers(context: ReviewContext, review: PlanReview, k: int) -> Dict[str, An
     lower, upper = float(limits[0]), float(limits[1])
     row = review.characteristics[k]
     u = row["u_um"] * 1e-6
+    if row.get("round_zone"):
+        return {"available": False, "note": "a round hole-position zone is priced in two dimensions (both tracker sigmas, circular process); "
+                                            "the what-if tables here are one-dimensional and are not shown for it"}
     if len(prior.components) != 1:
         return {"available": False, "note": "the process knowledge is a mixture: the what-if tables are shown for a single normal or Student-t prior only"}
     comp = prior.components[0]

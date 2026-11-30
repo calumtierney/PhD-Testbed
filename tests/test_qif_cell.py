@@ -95,8 +95,9 @@ def test_without_earlier_inspections_the_prior_is_a_marked_placeholder(tmp_path)
 def test_sheet_metal_sample_is_mapped_and_its_limits_are_stated(sheet_metal_cell):
     cell = sheet_metal_cell
     assert len(cell.planned) == 21 and not cell.skipped
-    assert sum(p.approximate for p in cell.planned) == 4            # the four hole positions
-    assert {p.kind for p in cell.planned if p.approximate} == {"Position"}
+    assert sum(p.round_zone_2d for p in cell.planned) == 4          # the four hole positions, priced as round zones
+    assert {p.kind for p in cell.planned if p.round_zone_2d} == {"Position"}
+    assert not any(p.approximate for p in cell.planned)             # nothing left on the one-dimensional reading
     by_name = {p.name: p for p in cell.planned}
     assert by_name["W1RFTMRA02V"].tolerance_half_width_m == pytest.approx(2e-3)
     assert by_name["W1RXXMRA19P"].tolerance_half_width_m == pytest.approx(0.625e-3)

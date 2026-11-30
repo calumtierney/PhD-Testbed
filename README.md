@@ -214,8 +214,9 @@ complete:
 - **planning from a QIF file** (`docs/qif_integration.md`) — an input route, not a
   step: `python -m viz.plan_from_qif file.qif` reads a QIF (ISO 23952) document
   (`interchange.qif`), sizes a cell round the part or assembly and plans it
-  (`planning.qif_cell`). Point profiles map exactly; hole positions are a flagged
-  one-dimensional approximation; everything else is listed as skipped with its reason.
+  (`planning.qif_cell`). Point profiles map exactly; hole positions (diametrical zones) are priced
+  against their round zone in two dimensions (`risk.decision_2d`); spherical zones stay a flagged one-dimensional
+  approximation; everything else is listed as skipped with its reason.
   Process statistics come from the file's earlier inspections, pooled per cluster.
   Checked by sending the long-part cell through QIF and back, and against a public
   sample file (`scenes/qif/`), which is a small sheet-metal part: no large-volume QIF

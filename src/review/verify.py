@@ -119,6 +119,39 @@ def risk_monte_carlo(knowledge: ProcessKnowledge, lower_m: float, upper_m: float
             "n_false_accepts": false_accept, "n_false_rejects": false_reject}
 
 
+def risk_monte_carlo_2d(process, zone_radius_m: float, u_major_m: float, u_minor_m: float, n_parts: int, rng: np.random.Generator,
+                        batch: int = 1_000_000) -> Dict[str, float]:
+    """PFA and PFR of a round zone by simulating `n_parts` parts, written without `risk.decision_2d`: a true offset (the
+    process: bias along x, circular spread; Student-t as a Gaussian over a gamma-distributed precision), plus a measurement
+    error with sigmas (`u_major_m`, `u_minor_m`), accepted if the measured offset is within the zone radius. The tracker's
+    long axis is put along the bias and across it in turn and the worse total reported, which is what the review prices."""
+    worst = None
+    for along in (True, False):
+        false_accept = false_reject = done = 0
+        while done < n_parts:
+            n = min(batch, n_parts - done)
+            spread = process.scale_m * np.ones((n, 1))
+            if process.dof is not None:
+                spread = spread / np.sqrt(rng.gamma(process.dof / 2.0, 2.0 / process.dof, size=(n, 1)))
+            e = np.array([process.bias_m, 0.0]) + spread * rng.standard_normal((n, 2))
+            sigmas = np.array([u_major_m, u_minor_m]) if along else np.array([u_minor_m, u_major_m])
+            m = e + sigmas * rng.standard_normal((n, 2))
+            conforming = np.hypot(e[:, 0], e[:, 1]) <= zone_radius_m
+            accepted = np.hypot(m[:, 0], m[:, 1]) <= zone_radius_m
+            false_accept += int(np.sum(~conforming & accepted))
+            false_reject += int(np.sum(conforming & ~accepted))
+            done += n
+        result = (false_accept / n_parts, false_reject / n_parts, false_accept, false_reject)
+        if worst is None or result[0] + result[1] > worst[0] + worst[1]:
+            worst = result
+        if process.bias_m == 0.0:
+            break
+    pfa, pfr, n_fa, n_fr = worst
+    return {"pfa": pfa, "pfr": pfr, "pfa_se": float(np.sqrt(max(pfa, 1.0 / n_parts) / n_parts)),
+            "pfr_se": float(np.sqrt(max(pfr, 1.0 / n_parts) * (1 - pfr) / n_parts)), "n_parts": n_parts,
+            "n_false_accepts": n_fa, "n_false_rejects": n_fr}
+
+
 # -- 3. the whole chain, Monte Carlo --------------------------------------------------------------------------
 def best_fit_rigid(source: np.ndarray, target: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     """The rotation R and translation t minimising sum |R s + t - d|^2 over the points (Kabsch's algorithm, by SVD)."""
@@ -209,6 +242,15 @@ def check_review(context, plan, review, n_parts: int = 1_000_000, n_trials: int 
         knowledge = context.knowledge[k]
         lower, upper = float(limits[k, 0]), float(limits[k, 1])
         u = c["u_um"] * 1e-6
+        if c.get("round_zone"):
+            mc = risk_monte_carlo_2d(context.process_2d[k], 0.5 * (upper - lower), u, c["u_minor_um"] * 1e-6, n_parts, rng)
+            for label, reviewed, key in (("PFR", c["pfr"], "pfr"), ("PFA", c["pfa"], "pfa")):
+                se = mc[key + "_se"]
+                checks.append(Check(f"{c['name']}: {label}, round zone, Monte Carlo of {n_parts:,} parts",
+                                    abs(reviewed - mc[key]) <= n_sigma * se + 1e-12, reviewed, mc[key],
+                                    f"{n_sigma:g} standard errors ({se:.2e})",
+                                    f"two-dimensional; {mc['n_false_rejects'] if key == 'pfr' else mc['n_false_accepts']} events"))
+            continue
         accept = (lower, upper) if c["acceptance_um"] is None else tuple(None if a is None else a * 1e-6 for a in c["acceptance_um"])
         a_lo, a_hi = (-np.inf if accept[0] is None else accept[0]), (np.inf if accept[1] is None else accept[1])
         if len(knowledge.components) == 1 and knowledge.components[0].dof is None and np.isfinite(a_lo) and np.isfinite(a_hi):

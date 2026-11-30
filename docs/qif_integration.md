@@ -24,7 +24,7 @@ memory. What was found there shapes everything below.
 | The chain needs | QIF gives | Consequence |
 |---|---|---|
 | Points to measure, with a surface normal | Point, edge-point and circle features carry a location and a normal. Planes, cylinders and "other" features in model-based files carry a feature-level location or only references to CAD faces | Inspection-style files map directly. Model-based (MBD) files mostly do not: the points to probe are a measurement-strategy decision the file does not contain |
-| The direction each tolerance constrains | Point profile: the normal. Hole position: the axis. Zone shape is stated | Point profile maps exactly. Position maps with an approximation (§3) |
+| The direction each tolerance constrains | Point profile: the normal. Hole position: the axis. Zone shape is stated | Point profile maps exactly. Position maps in two dimensions (§3) |
 | Datum frame | Datum *features* and their precedence. Often no geometry at all (the sheet-metal sample's datums name no features) | The part frame is a rigid best fit to located datum features, or to the planned points when there are none. It is not a 3-2-1 construction |
 | Process capability per feature cluster | Nothing as such. Results files hold measured feature locations for n parts | Deviations are computed from those and pooled by a clustering *rule* (§4) |
 | The part's shape, for occlusion | Optional BRep in MBD files; none in results files | No self-occlusion unless an STL is supplied alongside |
@@ -60,8 +60,8 @@ Three things follow that are worth knowing before trusting a plan:
 
 ## 3. What is planned and what is skipped
 
-Planned: point profile (exact) and position with a diametrical or spherical
-zone (approximate). Skipped, each with its reason in the output: sizes, form
+Planned: point profile (exact), position with a diametrical zone (two-dimensional, see below) and
+position with a spherical zone (approximate). Skipped, each with its reason in the output: sizes, form
 and orientation tolerances, profiles of whole surfaces, unequally disposed
 zones, non-diametrical position zones, characteristics on features the file
 does not locate. On the NIST MBD test cases almost everything is skipped, and
@@ -69,19 +69,34 @@ that is the correct answer today: those callouts need several points per
 feature and their joint covariance, which the characteristic layer (step 4)
 does not yet have.
 
-**The position approximation.** A hole's zone is round; the risk model is
-one-dimensional. A hole is judged along one direction against half the zone
-diameter, using the uncertainty of the worst-measured direction across its
-axis. This understates how often a round zone is violated. Options:
+**Hole positions are priced in two dimensions.** A hole's zone is round, so a position characteristic with a
+diametrical zone is judged in the plane across its axis: conforming if the true offset is within half the zone
+diameter, accepted if the measured offset is (`risk.decision_2d`; code in `planning.qif_cell`, `planning.cell.
+RiskSurface`, `review.core`). What that changes, and what it assumes:
 
-1. Keep it and flag it (done): cheap, and the ranking of layouts is probably
-   right, but the risk number is not.
-2. A two-dimensional risk calculation in `risk/` (bivariate prior and
-   measurement, round acceptance zone): correct, perhaps two days' work with
-   tests, and it thickens step 5 for every scene, not only QIF.
-3. Leave positions out until (2) exists: honest but drops the holes.
-
-Recommendation: (2) next, before any result involving holes is quoted.
+* **Both tracker sigmas decide.** `LayoutScore.u_minor_m` carries the smaller across-axis sigma next to `u_m` (the
+  larger). A round zone's risk is read from a table over (larger sigma, ratio smaller/larger).
+* **The process is circular about its mean.** Its spread is both components' variance about the pooled mean,
+  averaged. From n earlier parts it is a bivariate Student-t, n-1 degrees of freedom, scale s sqrt(1 + 1/n): the
+  same rule as one dimension (the count is parts, not pooled values). A Gaussian would have made holes look
+  *safer* than the one-dimensional reading did, because six builds leave heavy tails.
+* **Bias orientation is priced at the worse of two extremes.** Whether a biased process drifts along the tracker's
+  long axis or across it depends on the layout; the planner takes the worse. It is a bound, not an estimate.
+* **Simple acceptance only.** Asking for the conformance-probability ("best") rule prices holes under the simple
+  rule, which is never cheaper, and the risk model's `notes` and the review's provenance say so.
+* **Sizes of the effect** (computed in `tests/test_decision_2d.py`): at Cpk 1.33 a round zone's unmeasured risk is
+  exp(-8) = 3.4e-4 against the slab's 6.3e-5, about five times; with five degrees of freedom the gap is far larger.
+  The old reading also *over*stated the measurement error (it used the worse across-axis direction), so the two errors
+  partly cancel. On the public sheet-metal sample (four holes, four-station demo plan, noise-only tracker) the risk of
+  a measured hole is 7 % lower than the one-dimensional reading and the risk of accepting one unseen is 25 % higher
+  (0.35 against 0.28). Neither is a statement about GKN's parts: the sample's process is its own six parts.
+* **Table accuracy.** The planner reads a 16 x 5 table by interpolation, typically within 4-7 % of a direct
+  evaluation and up to about 10 % between nodes; the review also computes the direct ("exact") figure and reports
+  the gap. A table takes up to about five minutes on one core for a process from few builds (the sample's holes: 4 minutes), once per process (it is remembered); `workers=` spreads it over cores (about 70 s on four).
+* **Checked** against closed forms (Rayleigh, the t's tail, the edge-crossing integral), rotation invariance, a seeded
+  Monte Carlo, and in the review by an independent two-dimensional Monte Carlo (`review.verify`).
+* **Still one-dimensional**: spherical zones, and a cluster in which round zones are pooled with other kinds after a
+  manual override. They stay marked `approximate`.
 
 ## 4. Process knowledge from the file
 

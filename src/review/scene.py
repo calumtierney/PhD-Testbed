@@ -39,6 +39,7 @@ from planning.objectives import PlanningScenario
 from planning.qif_cell import QifCell, build_qif_cell
 from review.provenance import digest
 from risk.decision import ProcessKnowledge
+from risk.decision_2d import Process2D
 from risk.jcgm106 import ClusterAssignment, FeatureCluster, ProcessPrior
 
 
@@ -210,6 +211,13 @@ class ReviewScene:
         if self.kind == "qif":
             return tuple(self.qif_cell.knowledge[c] for c in self.clusters)
         return tuple(process_knowledge_for(self.scenario, n, n_builds) for n in self.characteristic_names)
+
+    def process_2d(self) -> Tuple[Optional[Process2D], ...]:
+        """Per characteristic, the two-dimensional process of a round hole-position zone (`risk.decision_2d`), or None
+        for every other characteristic: those are judged in one dimension."""
+        if self.kind != "qif":
+            return tuple(None for _ in self.characteristic_names)
+        return tuple(self.qif_cell.knowledge_2d.get(p.cluster) if p.round_zone_2d else None for p in self.qif_cell.planned)
 
     def risk_model(self, rule: str, n_builds: Optional[int]) -> CellRiskModel:
         """The one risk model every plan in a comparison is scored with (`CellRiskModel`: total decision risk against
