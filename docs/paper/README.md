@@ -22,8 +22,8 @@ Every number comes from these files, all from the NPL tracker model in consider 
 | §7.1-7.3, Fig. 2, Tables 4-5 (stress prior) | `results/cell_results_datum_npl_residual.json` | `python -m viz.run_cell_experiment --frame datum --tracker npl_residual` |
 | same, typical prior | `results/cell_results_datum_npl_residual_typical.json` | `... --marginal-process typical` |
 | §7.1 (no reference network) | `results/cell_results_datum_no_network_npl_residual.json` | `... --no-network` |
-| §7.5, Fig. 3 | `results/cell_sensitivity_baseline_..._residual_offset_10um_npl_residual.json` | `python -m viz.run_cell_sensitivity --tracker npl_residual --cases baseline floor_1um floor_2um floor_4um tol_25um tol_100um centred_marginal centred_cpk1 residual_offset_10um` |
-| §7.4, Table 6, Fig. 4 | `results/partb_review_{typical,stress}{.txt,_comparison.json,_plan_view.png}` | `python -m viz.review_plans factory --demo --tracker-model npl_residual --marginal-process {typical,stress} --counterparts --maxiter 150 --popsize 25 --seed 0 --verify-trials 3000 --explain --no-log` |
+| §7.5, Fig. 4 | `results/cell_sensitivity_baseline_..._residual_offset_10um_npl_residual.json` | `python -m viz.run_cell_sensitivity --tracker npl_residual --cases baseline floor_1um floor_2um floor_4um tol_25um tol_100um centred_marginal centred_cpk1 residual_offset_10um` |
+| §7.4, Table 6, Fig. 3 | `results/partb_review_{typical,stress}{.txt,_comparison.json,_plan_view.png}` | `python -m viz.review_plans factory --demo --tracker-model npl_residual --marginal-process {typical,stress} --counterparts --maxiter 150 --popsize 25 --seed 0 --verify-trials 3000 --explain --no-log` |
 | Tables in §7 | (printed from the files above) | `python -m viz.summarise_cell_results <files> --no-network <file> --sensitivity <file>` |
 | §5 verification | `docs/step1_laser_tracker_physics.md`, `docs/step1b_npl_geometric_model.md`, `docs/plan_review.md` | the test suite |
 
