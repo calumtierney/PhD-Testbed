@@ -16,6 +16,8 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest"]
 app = ["streamlit"]
+qt = ["PySide6"]          # viz/qt: the desktop plan-review window (python -m viz.qt)
+qt-test = ["PySide6", "pytest-qt"]
 ml = ["scikit-learn"]  # planning/surrogate.py only
 
 [tool.setuptools.packages.find]

@@ -395,7 +395,8 @@ def compare_plans(reviews: Sequence[PlanReview], reference: int = 0) -> Dict[str
                     continue
                 c = r.characteristics[k]
                 item = {"label": f"{i + 1}", "feasible": True, "measured": c["measured"], "u_um": c["u_um"], "tur": c["tur"],
-                        "pfa": c["pfa"], "pfr": c["pfr"], "risk": c["risk"]}
+                        "pfa": c["pfa"], "pfr": c["pfr"], "risk": c["risk"],
+                        "u_minor_um": c.get("u_minor_um")}  # the smaller across-axis sigma of a round zone (else None)
                 if ref_row is not None:
                     item["risk_minus_reference"] = c["risk"] - ref_row["risk"]
                     item["u_um_minus_reference"] = None if c["u_um"] is None or ref_row["u_um"] is None else c["u_um"] - ref_row["u_um"]
