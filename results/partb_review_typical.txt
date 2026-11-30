@@ -1,0 +1,229 @@
+searching counterparts of plan 1 (4 stations): up to 9 differential-evolution searches, each maxiter 150 x popsize 25; this is slow
+  [   99 s] 1/9  A0, 4 station(s)
+  [  200 s] 2/9  A1, 4 station(s)
+  [  296 s] 3/9  TUR, 4 station(s)
+  [  389 s] 4/9  risk, 4 station(s)
+  [  389 s] 5/9  risk, 1 station(s)
+  [  427 s] 6/9  risk, 2 station(s)
+  [  497 s] 7/9  risk, 3 station(s)
+  [  497 s] 9/9  done
+Plan review: built-in factory cell (synthetic; marginal process +10 um / 10 um, Cpk 1.33)
+  instrument model : sensor noise + NPL geometric parameters (Hughes 2011 residual), consider mode
+  decision rule    : simple acceptance (acceptance limits = tolerance limits)
+  uncertainty      : deviation of each point from a rigid best fit of 20 datum targets (S-transformation; planning.cell.PartFrameScorer)
+  orientation      : each station is a levelled tracker (standing axis vertical) turned to face the centroid of the scene's targets; with the sensor-noise model the turn changes nothing, with the NPL geometric parameters it changes uncertainties by a few tenths of a percent
+  station 1, the first listed, is the anchor the other stations are tied to
+  reference network: synthetic: the built-in cell's placeholder reference nests
+  PLACEHOLDER process statistics in use: risk figures are illustrative only
+  time             : two readings of one published timing (Hughes et al. 2011: 5 stations, 126 readings, 55 minutes): proportional to the number of stations, or to the number of readings; neither is a measured time for this cell
+  commit 90be86a6a0 (uncommitted changes); scene 7a5e7cf821; context 3f7093fbe8
+
+ # plan                           role      stn shots  min (stn|obs) wrong dec.       PFA       PFR    escape worst TUR max u um unmeas
+---------------------------------------------------------------------------------------------------------------------------------------
+ 1 synthetic: 4 evenly spaced at  synthetic   4    98          44|43     0.0126  4.00e-05  1.26e-02  4.00e-05      2.1:1     12.2      0
+ 2 A0, 4 stations                 algorithm   4   102          44|45  0.0005247  3.28e-05  4.90e-04  3.28e-05      4.3:1      5.8      0
+ 3 A1, 4 stations                 algorithm   4   116          44|51  0.0001285  2.49e-05  1.03e-04  2.49e-05      8.4:1      3.0      0
+ 4 TUR, 4 stations                algorithm   4   103          44|45  0.0001395  2.56e-05  1.14e-04  2.56e-05      8.2:1      3.0      0
+ 5 risk, 4 stations               algorithm   4   108          44|47  9.953e-05  2.28e-05  7.66e-05  2.28e-05      5.1:1      4.9      0
+ 6 risk, 2 stations (iso-risk)    algorithm   2    58          22|25  0.0007296  3.35e-05  6.93e-04  3.35e-05      2.7:1      9.3      0
+ 7 risk, 3 stations               algorithm   3    86          33|38  0.0001708  2.67e-05  1.43e-04  2.67e-05      3.5:1      7.1      0
+  wrong dec. = the expected NUMBER of wrong accept/reject decisions per part inspected, summed over the characteristics (not a probability);
+  PFA and PFR are its false-accept and false-reject parts. How each figure is obtained: --explain (review/explain.py).
+
+Risk per characteristic (expected wrong decisions; u in um; '*' = not measured, priced at its prior)
+characteristic             tol +-um      #1 u    #1 risk      #2 u    #2 risk      #3 u    #3 risk      #4 u    #4 risk      #5 u    #5 risk      #6 u    #6 risk      #7 u    #7 risk
+cluster1_profile_0               50      12.2  7.091e-04       5.8  8.868e-07       2.7  1.075e-08       3.0  1.661e-08       4.9  2.302e-07       9.3  6.451e-05       7.1  4.767e-06
+cluster1_profile_1               50      11.0  2.965e-04       5.2  3.540e-07       2.4  7.068e-09       2.6  9.357e-09       4.4  1.072e-07       8.3  2.249e-05       6.1  1.316e-06
+cluster1_profile_2               50      10.2  1.474e-04       4.8  2.003e-07       2.9  1.451e-08       3.0  1.666e-08       4.3  1.045e-07       7.8  1.165e-05       5.6  6.828e-07
+cluster2_profile_0               50      10.4  2.759e-03       4.9  1.563e-04       3.0  4.931e-05       3.0  5.057e-05       2.5  3.657e-05       5.5  2.227e-04       3.3  5.980e-05
+cluster2_profile_1               50      11.0  3.532e-03       5.0  1.643e-04       2.5  3.615e-05       2.6  3.830e-05       2.0  2.617e-05       5.1  1.771e-04       2.8  4.327e-05
+cluster2_profile_2               50      11.9  5.152e-03       5.4  2.027e-04       2.8  4.300e-05       3.0  5.057e-05       2.5  3.635e-05       5.6  2.311e-04       3.3  6.094e-05
+
+Ranking by expected wrong decisions (feasible plans): #5 < #3 < #4 < #7 < #2 < #6 < #1
+An algorithm plan is the best a differential-evolution search found, not provably the best; a plan with lower risk is not thereby better on anything this model does not contain
+verifying the uncertainties with 3000 whole-chain Monte Carlo trials ...
+  trial 250/3000
+  trial 500/3000
+  trial 750/3000
+  trial 1000/3000
+  trial 1250/3000
+  trial 1500/3000
+  trial 1750/3000
+  trial 2000/3000
+  trial 2250/3000
+  trial 2500/3000
+  trial 2750/3000
+  trial 3000/3000
+
+====================================================================================================
+HOW THE NUMBERS FOR  'synthetic: 4 evenly spaced at 1.25 m'  ARE OBTAINED
+====================================================================================================
+
+WHAT THE HEADLINE FIGURE IS
+  'Expected wrong decisions' is the SUM over the characteristics of each one's PFA + PFR: the expected NUMBER of wrong accept/reject decisions
+  per part inspected. It is not the probability that a part is wrongly judged. Each PFA / PFR is a JOINT probability over the production
+  population: PFR = P(the part conforms on this characteristic AND its measured value falls outside the acceptance limits); PFA = P(it does
+  not conform AND it is accepted). A characteristic's risk is large only when many parts sit where a measurement of uncertainty u can push
+  them across a limit, i.e. when the process runs close to a limit compared with u.
+
+1. INPUTS  (placeholder = a stand-in value, not a measured or sourced one)
+
+  [instrument]
+    range noise, sigma_d               1.216 um (does not grow with range)
+                                         source: Hughes et al. 2011 Table 4, a posteriori noise of an API T3 (CLAUDE.md §4a)
+    azimuth noise, sigma_az            0.485 arcsec = 2.35 urad (a lateral error of 2.35 um per metre of range)
+                                         source: Hughes et al. 2011 Table 4 (CLAUDE.md §4a)
+    elevation noise, sigma_el          0.694 arcsec = 3.36 urad (a lateral error of 3.36 um per metre of range)
+                                         source: Hughes et al. 2011 Table 4 (CLAUDE.md §4a)
+    geometric parameter errors         NPL 16-parameter model, zero mean, covariance from the paper's Tables 2-3 uncertainties; shared by every station that uses the same tracker
+                                         source: Hughes et al. 2011 Tables 2-3: one API T3 in IFM mode, 2011. TODO(source): GKN's tracker   <-- PLACEHOLDER
+    systematic floor                   0 um (none)
+                                         source: review setting
+  [plan]
+    station 1 (anchor)                 (7.09, -4.25, 1.25) m cell; instrument 0; faces front; measures 22 targets
+                                         source: plan file 'synthetic: 4 evenly spaced at 1.25 m' (synthetic)
+    station 2                          (19.23, -0.41, 1.25) m cell; instrument 0; faces front; measures 27 targets
+                                         source: plan file 'synthetic: 4 evenly spaced at 1.25 m' (synthetic)
+    station 3                          (7.91, 4.25, 1.25) m cell; instrument 0; faces front; measures 22 targets
+                                         source: plan file 'synthetic: 4 evenly spaced at 1.25 m' (synthetic)
+    station 4                          (-4.23, 0.41, 1.25) m cell; instrument 0; faces front; measures 27 targets
+                                         source: plan file 'synthetic: 4 evenly spaced at 1.25 m' (synthetic)
+    orientation                        each station is a levelled tracker (standing axis vertical) turned to face the centroid of the scene's targets; with the sensor-noise model the turn changes nothing, with the NPL geometric parameters it changes uncertainties by a few tenths of a percent
+                                         source: review convention (interchange/plan_file.py)
+  [scene]
+    cluster1_profile_0: tolerance      -50 to +50 um, judged along its tolerance direction
+                                         source: the built-in cell: CLAUDE.md §4d's reference scale, a placeholder   <-- PLACEHOLDER
+    cluster1_profile_1: tolerance      -50 to +50 um, judged along its tolerance direction
+                                         source: the built-in cell: CLAUDE.md §4d's reference scale, a placeholder   <-- PLACEHOLDER
+    cluster1_profile_2: tolerance      -50 to +50 um, judged along its tolerance direction
+                                         source: the built-in cell: CLAUDE.md §4d's reference scale, a placeholder   <-- PLACEHOLDER
+    cluster2_profile_0: tolerance      -50 to +50 um, judged along its tolerance direction
+                                         source: the built-in cell: CLAUDE.md §4d's reference scale, a placeholder   <-- PLACEHOLDER
+    cluster2_profile_1: tolerance      -50 to +50 um, judged along its tolerance direction
+                                         source: the built-in cell: CLAUDE.md §4d's reference scale, a placeholder   <-- PLACEHOLDER
+    cluster2_profile_2: tolerance      -50 to +50 um, judged along its tolerance direction
+                                         source: the built-in cell: CLAUDE.md §4d's reference scale, a placeholder   <-- PLACEHOLDER
+    targets / datum targets            54 targets, 20 of them datum targets
+                                         source: the built-in cell's placeholder layout   <-- PLACEHOLDER
+    visibility limits                  range <= 30 m, incidence <= 80 deg
+                                         source: the repo's convention, not a literature value   <-- PLACEHOLDER
+  [process]
+    cluster 'high-capability'          true deviation ~ N(mean +0.0 um, std 8.3 um): Cpk 2.00
+                                         source: PLACEHOLDER: the built-in factory cell's synthetic process statistics (TODO(source): real data)   <-- PLACEHOLDER
+    cluster 'marginal'                 true deviation ~ N(mean +10.0 um, std 10.0 um): Cpk 1.33
+                                         source: PLACEHOLDER: the marginal cluster, mean +10 um and std 10 um (Cpk 1.33): the margin shared between a modest offset and a modest spread (TODO(source): real data)   <-- PLACEHOLDER
+  [decision]
+    rule                               simple acceptance (acceptance limits = tolerance limits)
+                                         source: review setting
+
+2. THE CHAIN, ALL CHARACTERISTICS (each column is one link; the next section follows one characteristic through them in full)
+
+  characteristic         stations  nearest best 1-shot anchor frame part frame u                      prior       PFA       PFR
+  -----------------------------------------------------------------------------------------------------------------------------
+  cluster1_profile_0            1     5.3m      10.2um       14.1um       12.2um                N(+0.0,8.3)  9.02e-10  7.11e-04
+  cluster1_profile_1            1     4.9m       9.2um       12.9um       11.0um                N(+0.0,8.3)  8.94e-10  2.99e-04
+  cluster1_profile_2            1     4.6m       8.3um       11.8um       10.2um                N(+0.0,8.3)  8.86e-10  1.48e-04
+  cluster2_profile_0            1     4.6m       8.3um        8.8um       10.4um              N(+10.0,10.0)  1.32e-05  2.74e-03
+  cluster2_profile_1            1     4.9m       9.2um        9.7um       11.0um              N(+10.0,10.0)  1.33e-05  3.52e-03
+  cluster2_profile_2            1     5.3m      10.2um       10.7um       11.9um              N(+10.0,10.0)  1.35e-05  5.14e-03
+
+  stations = how many stations measure it; nearest = shortest range to it; best 1-shot = the smallest single-reading error along its tolerance
+  direction; anchor frame = the error of its position in station 1's frame after combining all stations; part frame u = after referring it to
+  the datum targets (the figure used for the risk); prior = the process the part came from (units um).
+
+3. ONE CHARACTERISTIC IN FULL:  cluster2_profile_2  (ProfileTolerance, cluster 'marginal')
+
+  Link 1 - visibility. Which stations measure its target, and from how far:
+    station 1: range 5.26 m, elevation +3 deg, incidence 55 deg: measured
+    station 2: range 7.88 m, elevation +2 deg, incidence 96 deg: incidence_too_steep
+    station 3: range 6.52 m, elevation +2 deg, incidence 148 deg: incidence_too_steep
+    station 4: range 15.72 m, elevation +1 deg, incidence 96 deg: incidence_too_steep
+    1 stations measure it; 20 of 20 datum targets are measured (they define the part frame).
+
+  Link 2 - one reading. A tracker reports range d (error sigma_d, whatever the range) and two angles (errors sigma_az, sigma_el, each turning into a
+  lateral position error equal to range x angle error, so growing with range). Resolved along the tolerance direction:
+    station 1: range  5.26 m -> radial 1.22 um, lateral 12.4 um (azimuth) and 17.7 um (elevation) => 10.2 um along the tolerance direction
+
+  Link 3 - the network. Only station 1, the anchor, measures this target, so the network adds nothing to it: its error in station 1's frame is a
+  single reading's, 10.7 um along the tolerance direction (sensor noise alone: 10.2 um). The other stations' 97 readings serve the datum targets and the ties between stations, not this point.
+
+  Link 4 - the part frame. A deviation is judged against the part's datum targets, not against a tracker. The datum targets' measured positions are
+  best-fitted to their nominal positions (20 targets) and the point is referred to that frame. That does two things: it removes the errors the
+  point shares with the datum targets (station poses, a tracker's parameter errors move the frame with it), and it adds the frame's own uncertainty, since the
+  datum targets are measured too. Here the net effect is +1.22 um (10.71 -> 11.94 um); of the variance, 90% is sensor noise and 10% tracker geometric parameters.
+  Adding the systematic floor 0.00 um in quadrature:  u = 11.94 um   [matches the review].
+  Test uncertainty ratio = tolerance half-width / (2 u) = 50 / (2 x 11.94) = 2.09 : 1.
+
+  Link 5 - the decision. A part's true deviation x comes from the process; the measurement gives m = x + e with e ~ N(0, u); the part is accepted if m
+  lies in [-50, +50] um (acceptance limits) and conforms if x lies in [-50, +50] um.
+    process: 1 x normal(mean +10.0 um, scale 10.0 um)
+    PFR = P(x conforms, m rejected) = integral over the tolerance of f(x) [1 - P(accept | x)] dx = 5.1434e-03
+    PFA = P(x does not conform, m accepted)                                              = 1.3518e-05
+    risk = PFA + PFR = 5.1569e-03 (exact); the planners' tabulated risk curve gives 5.1517e-03
+    margin: the process mean sits 40.0 um inside the nearer limit; Cpk 1.33. Cpk = min(upper limit - mean, mean - lower limit) / (3 std): the distance from the process mean to the nearer limit, in units of 3 std.
+    reading it: measured values spread by sqrt(std^2 + u^2) = 15.6 um around the process mean, against a margin of 40.0 um.
+
+4. OUTPUTS
+
+  characteristic            u um     TUR        PFA        PFR       risk  share of total
+  -------------------------------------------------------------------------------------
+  cluster1_profile_0       12.19    2.1:   9.02e-10   7.11e-04  7.091e-04           5.6 %
+  cluster1_profile_1       11.03    2.3:   8.94e-10   2.99e-04  2.965e-04           2.4 %
+  cluster1_profile_2       10.21    2.4:   8.86e-10   1.48e-04  1.474e-04           1.2 %
+  cluster2_profile_0       10.37    2.4:   1.32e-05   2.74e-03  2.759e-03          21.9 %
+  cluster2_profile_1       10.96    2.3:   1.33e-05   3.52e-03  3.532e-03          28.0 %
+  cluster2_profile_2       11.94    2.1:   1.35e-05   5.14e-03  5.152e-03          40.9 %
+  -------------------------------------------------------------------------------------
+  expected wrong decisions = sum of the risks = 0.0126  (from the planners' tabulated risk curve; the exact integrals sum to 0.0126, 0.1% apart)
+    split (exact integrals): false rejections 0.0126, false accepts 4.00e-05
+  escape probability = P(at least one false accept) = 1 - prod(1 - PFA) = 4.004e-05
+  4 stations, 98 shots (98 readings); time 44 min (proportional to stations) / 43 min (proportional to readings): two readings of one published timing, not a measured time
+
+5. WHAT DRIVES cluster2_profile_2'S RISK  (same plan, same measurement; one input changed at a time)
+
+  as it is: risk 5.157e-03  (u 11.9 um; process mean +10.0 um, scale 10.0 um)
+
+  a) a better (or worse) measurement:   u x0.25 = 3.0 um -> 4.90e-05   u x0.5 = 6.0 um -> 2.88e-04   u x1 = 11.9 um -> 5.16e-03   u x2 = 23.9 um -> 7.13e-02
+  b) the process mean moved toward nominal:   mean +0 um -> 1.32e-03   mean +2.5 um -> 1.52e-03   mean +5 um -> 2.13e-03   mean +7.5 um -> 3.28e-03   mean +10 um -> 5.16e-03
+  c) the SAME capability index, with the margin lost to spread instead of offset:
+       centred, mean 0, std 12.5 um (Cpk 1.33) -> risk 3.81e-03; the offset process is 1.4 times worse at this u
+
+6. INDEPENDENT CHECKS  (each recomputes a figure a different way; see review/verify.py)
+
+  [ok  ] cluster1_profile_0: PFR, closed form: reviewed 0.0007107, independent 0.0007107  (within relative 1e-6)
+  [ok  ] cluster1_profile_0: PFA, closed form: reviewed 9.022e-10, independent 9.022e-10  (within relative 1e-6)
+  [ok  ] cluster1_profile_0: PFR, Monte Carlo of 1,000,000 parts: reviewed 0.0007107, independent 0.000725  (within 4 standard errors (2.69e-05))
+  [ok  ] cluster1_profile_0: PFA, Monte Carlo of 1,000,000 parts: reviewed 9.022e-10, independent 0  (within 4 standard errors (1.00e-06))   (too rare to see in this many parts; the closed-form check covers it)
+  [ok  ] cluster1_profile_1: PFR, closed form: reviewed 0.0002987, independent 0.0002987  (within relative 1e-6)
+  [ok  ] cluster1_profile_1: PFA, closed form: reviewed 8.936e-10, independent 8.936e-10  (within relative 1e-6)
+  [ok  ] cluster1_profile_1: PFR, Monte Carlo of 1,000,000 parts: reviewed 0.0002987, independent 0.000295  (within 4 standard errors (1.72e-05))
+  [ok  ] cluster1_profile_1: PFA, Monte Carlo of 1,000,000 parts: reviewed 8.936e-10, independent 0  (within 4 standard errors (1.00e-06))   (too rare to see in this many parts; the closed-form check covers it)
+  [ok  ] cluster1_profile_2: PFR, closed form: reviewed 0.0001483, independent 0.0001483  (within relative 1e-6)
+  [ok  ] cluster1_profile_2: PFA, closed form: reviewed 8.863e-10, independent 8.863e-10  (within relative 1e-6)
+  [ok  ] cluster1_profile_2: PFR, Monte Carlo of 1,000,000 parts: reviewed 0.0001483, independent 0.00014  (within 4 standard errors (1.18e-05))
+  [ok  ] cluster1_profile_2: PFA, Monte Carlo of 1,000,000 parts: reviewed 8.863e-10, independent 0  (within 4 standard errors (1.00e-06))   (too rare to see in this many parts; the closed-form check covers it)
+  [ok  ] cluster2_profile_0: PFR, closed form: reviewed 0.002744, independent 0.002744  (within relative 1e-6)
+  [ok  ] cluster2_profile_0: PFA, closed form: reviewed 1.319e-05, independent 1.319e-05  (within relative 1e-6)
+  [ok  ] cluster2_profile_0: PFR, Monte Carlo of 1,000,000 parts: reviewed 0.002744, independent 0.002699  (within 4 standard errors (5.19e-05))
+  [ok  ] cluster2_profile_0: PFA, Monte Carlo of 1,000,000 parts: reviewed 1.319e-05, independent 1.1e-05  (within 4 standard errors (3.32e-06))
+  [ok  ] cluster2_profile_1: PFR, closed form: reviewed 0.003521, independent 0.003521  (within relative 1e-6)
+  [ok  ] cluster2_profile_1: PFA, closed form: reviewed 1.332e-05, independent 1.332e-05  (within relative 1e-6)
+  [ok  ] cluster2_profile_1: PFR, Monte Carlo of 1,000,000 parts: reviewed 0.003521, independent 0.00358  (within 4 standard errors (5.97e-05))
+  [ok  ] cluster2_profile_1: PFA, Monte Carlo of 1,000,000 parts: reviewed 1.332e-05, independent 2.4e-05  (within 4 standard errors (4.90e-06))
+  [ok  ] cluster2_profile_2: PFR, closed form: reviewed 0.005143, independent 0.005143  (within relative 1e-6)
+  [ok  ] cluster2_profile_2: PFA, closed form: reviewed 1.352e-05, independent 1.352e-05  (within relative 1e-6)
+  [ok  ] cluster2_profile_2: PFR, Monte Carlo of 1,000,000 parts: reviewed 0.005143, independent 0.005212  (within 4 standard errors (7.20e-05))
+  [ok  ] cluster2_profile_2: PFA, Monte Carlo of 1,000,000 parts: reviewed 1.352e-05, independent 7e-06  (within 4 standard errors (2.65e-06))
+  [ok  ] cluster1_profile_0: projected uncertainty u, whole-chain Monte Carlo (3000 trials): reviewed 12.19, independent 12.16  (within 4 standard errors (1.3% each))
+  [ok  ] cluster1_profile_1: projected uncertainty u, whole-chain Monte Carlo (3000 trials): reviewed 11.03, independent 11  (within 4 standard errors (1.3% each))
+  [ok  ] cluster1_profile_2: projected uncertainty u, whole-chain Monte Carlo (3000 trials): reviewed 10.21, independent 9.853  (within 4 standard errors (1.3% each))
+  [ok  ] cluster2_profile_0: projected uncertainty u, whole-chain Monte Carlo (3000 trials): reviewed 10.37, independent 10.48  (within 4 standard errors (1.3% each))
+  [ok  ] cluster2_profile_1: projected uncertainty u, whole-chain Monte Carlo (3000 trials): reviewed 10.96, independent 10.96  (within 4 standard errors (1.3% each))
+  [ok  ] cluster2_profile_2: projected uncertainty u, whole-chain Monte Carlo (3000 trials): reviewed 11.94, independent 12.2  (within 4 standard errors (1.3% each))
+
+  30 of 30 checks agree.
+wrote /tmp/claude-0/-home-user-PhD-Testbed/ad4289eb-fb14-5ea2-be0b-099f6c53743d/scratchpad/partb/review_typical/comparison.json
+wrote /tmp/claude-0/-home-user-PhD-Testbed/ad4289eb-fb14-5ea2-be0b-099f6c53743d/scratchpad/partb/review_typical/plan_view.png
+wrote /tmp/claude-0/-home-user-PhD-Testbed/ad4289eb-fb14-5ea2-be0b-099f6c53743d/scratchpad/partb/review_typical/plan_view.svg
+wrote /tmp/claude-0/-home-user-PhD-Testbed/ad4289eb-fb14-5ea2-be0b-099f6c53743d/scratchpad/partb/review_typical/risk_by_characteristic.png
+wrote /tmp/claude-0/-home-user-PhD-Testbed/ad4289eb-fb14-5ea2-be0b-099f6c53743d/scratchpad/partb/review_typical/risk_by_characteristic.svg

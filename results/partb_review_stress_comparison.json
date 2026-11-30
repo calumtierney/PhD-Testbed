@@ -1,0 +1,3373 @@
+{
+ "comparison": {
+  "context_id": "076258b771fae3f0ecb397c1aea842d35e03482bf36aac7cc0566fba8ed5bc22",
+  "reference": "synthetic: 4 evenly spaced at 1.25 m",
+  "reference_label": "1",
+  "tracker_label": "sensor noise + NPL geometric parameters (Hughes 2011 residual), consider mode",
+  "settings": {
+   "tracker_model": "npl_residual",
+   "systematic_floor_um": 0.0,
+   "decision_rule": "simple",
+   "n_builds": null,
+   "require_all_characteristics": false,
+   "elevation_limits": "none",
+   "de_maxiter": 150,
+   "de_popsize": 25,
+   "de_tol": 1e-08,
+   "seed": 0
+  },
+  "provenance": {
+   "tracker_model": "npl_residual",
+   "tracker_label": "sensor noise + NPL geometric parameters (Hughes 2011 residual), consider mode",
+   "tracker": {
+    "sigma_d_um": 1.2160000000000002,
+    "sigma_azimuth_arcsec": 0.485,
+    "sigma_elevation_arcsec": 0.694,
+    "systematic_floor_um": 0.0,
+    "geometric_parameters": "NPL 16-parameter model, consider mode (shared by every station of a tracker)",
+    "parameter_set_hash": "9cd55cc3ce8790257f1242ef60dd9292d42f14d871c104dd7e158126c447eb81",
+    "floor_excludes_geometric_parameters": false
+   },
+   "settings": {
+    "tracker_model": "npl_residual",
+    "systematic_floor_um": 0.0,
+    "decision_rule": "simple",
+    "n_builds": null,
+    "require_all_characteristics": false,
+    "elevation_limits": "none",
+    "de_maxiter": 150,
+    "de_popsize": 25,
+    "de_tol": 1e-08,
+    "seed": 0
+   },
+   "decision_rule": "simple acceptance (acceptance limits = tolerance limits)",
+   "uncertainty_reference": {
+    "datum_referenced": true,
+    "method": "deviation of each point from a rigid best fit of 20 datum targets (S-transformation; planning.cell.PartFrameScorer)"
+   },
+   "elevation_limits": "none",
+   "process_priors": [
+    {
+     "name": "high-capability",
+     "members": [
+      "cluster1_profile_0",
+      "cluster1_profile_1",
+      "cluster1_profile_2"
+     ],
+     "mean_um": 0.0,
+     "std_um": 8.333333333333334,
+     "n_builds": null,
+     "placeholder": true,
+     "source": "PLACEHOLDER: the built-in factory cell's synthetic process statistics (TODO(source): real data)"
+    },
+    {
+     "name": "marginal (stress case)",
+     "members": [
+      "cluster2_profile_0",
+      "cluster2_profile_1",
+      "cluster2_profile_2"
+     ],
+     "mean_um": 38.0,
+     "std_um": 3.0,
+     "n_builds": null,
+     "placeholder": true,
+     "source": "PLACEHOLDER: STRESS CASE: the experiments' marginal cluster, mean +38 um and std 3 um (Cpk 1.33), the margin lost to offset (TODO(source): real data)"
+    }
+   ],
+   "process_priors_include_placeholder": true,
+   "scene": {
+    "label": "built-in factory cell (synthetic; STRESS CASE: marginal process +38 um / 3 um, Cpk 1.33)",
+    "kind": "factory_cell",
+    "scene_hash": "28bc5693447718b4c88eac13d4dec3a4f52fe10d0ff4cacb231a8b997f3d92a2",
+    "n_targets": 54,
+    "n_characteristics": 6,
+    "n_datum_targets": 20
+   },
+   "placement_assumed": false,
+   "reference_network": "synthetic: the built-in cell's placeholder reference nests",
+   "scene_notes": [
+    "synthetic scene: every dimension, tolerance, process statistic and the reference network are placeholders (docs/cell_experiment.md, 'Placeholders needing real data')"
+   ],
+   "orientation_convention": "each station is a levelled tracker (standing axis vertical) turned to face the centroid of the scene's targets; with the sensor-noise model the turn changes nothing, with the NPL geometric parameters it changes uncertainties by a few tenths of a percent",
+   "first_station": "station 1, the first listed, is the anchor the other stations are tied to",
+   "time_basis": "two readings of one published timing (Hughes et al. 2011: 5 stations, 126 readings, 55 minutes): proportional to the number of stations, or to the number of readings; neither is a measured time for this cell",
+   "git": {
+    "commit": "4af01d6c94b0d552fba86b1095c4ce9c4b816390",
+    "dirty": false
+   }
+  },
+  "rows": [
+   {
+    "label": "1",
+    "name": "synthetic: 4 evenly spaced at 1.25 m",
+    "author_role": "synthetic",
+    "plan_hash": "0f3dfddf1f021858ed167d5f03956376c9505fabb5c4f6c25d17b9f9ed60f456",
+    "feasible": true,
+    "n_stations": 4,
+    "n_shots": 98,
+    "n_readings": 98,
+    "time_per_station_model_min": 44.0,
+    "time_per_observation_model_min": 42.77777777777778,
+    "expected_wrong_decisions": 0.44329204179556414,
+    "expected_false_accepts": 4.519619272414104e-05,
+    "expected_false_rejects": 0.44459729435649303,
+    "escape_probability": 4.519551179144313e-05,
+    "worst_tur": 2.0502293610740265,
+    "largest_u_um": 12.193757671533678,
+    "n_unmeasured": 0,
+    "blocking_findings": [],
+    "warnings": []
+   },
+   {
+    "label": "2",
+    "name": "A0, 4 stations",
+    "author_role": "algorithm",
+    "plan_hash": "f87241b9f62414f20712f7e4f7e9bd4b08e899df4dc562b8a4050afcca60050d",
+    "feasible": true,
+    "n_stations": 4,
+    "n_shots": 102,
+    "n_readings": 102,
+    "time_per_station_model_min": 44.0,
+    "time_per_observation_model_min": 44.523809523809526,
+    "expected_wrong_decisions": 0.06352877456686207,
+    "expected_false_accepts": 4.254039260943917e-05,
+    "expected_false_rejects": 0.06374104149926466,
+    "escape_probability": 4.2539789355468854e-05,
+    "worst_tur": 4.292114039368921,
+    "largest_u_um": 5.824635545721848,
+    "n_unmeasured": 0,
+    "blocking_findings": [],
+    "warnings": []
+   },
+   {
+    "label": "3",
+    "name": "A1, 4 stations",
+    "author_role": "algorithm",
+    "plan_hash": "be9aaa9a359463698b0438aea9fbb350d78fd3490c21a021010f0c8445a8522a",
+    "feasible": true,
+    "n_stations": 4,
+    "n_shots": 116,
+    "n_readings": 116,
+    "time_per_station_model_min": 44.0,
+    "time_per_observation_model_min": 50.63492063492063,
+    "expected_wrong_decisions": 0.004984740031711463,
+    "expected_false_accepts": 3.858310248338298e-05,
+    "expected_false_rejects": 0.004938880622828081,
+    "escape_probability": 3.8582606303517243e-05,
+    "worst_tur": 8.362109052582783,
+    "largest_u_um": 2.989676389388669,
+    "n_unmeasured": 0,
+    "blocking_findings": [],
+    "warnings": []
+   },
+   {
+    "label": "4",
+    "name": "TUR, 4 stations",
+    "author_role": "algorithm",
+    "plan_hash": "28a8c16b5d789eedb6e734a7c064415da4aa0ebbd67552368a472edd73a69a8d",
+    "feasible": true,
+    "n_stations": 4,
+    "n_shots": 103,
+    "n_readings": 103,
+    "time_per_station_model_min": 44.0,
+    "time_per_observation_model_min": 44.96031746031746,
+    "expected_wrong_decisions": 0.006112396029138039,
+    "expected_false_accepts": 3.895716558401337e-05,
+    "expected_false_rejects": 0.0060666137359612115,
+    "escape_probability": 3.895665973378635e-05,
+    "worst_tur": 8.244846091188634,
+    "largest_u_um": 3.032197293132955,
+    "n_unmeasured": 0,
+    "blocking_findings": [],
+    "warnings": []
+   },
+   {
+    "label": "5",
+    "name": "risk, 4 stations",
+    "author_role": "algorithm",
+    "plan_hash": "9a39f480bc99da4fffa4ca00a5dbfbb3a4e27813a408fc88f43bf6ef1d21b8d4",
+    "feasible": true,
+    "n_stations": 4,
+    "n_shots": 123,
+    "n_readings": 123,
+    "time_per_station_model_min": 44.0,
+    "time_per_observation_model_min": 53.69047619047619,
+    "expected_wrong_decisions": 0.0021255846008374135,
+    "expected_false_accepts": 3.659613614171428e-05,
+    "expected_false_rejects": 0.0020846896936276534,
+    "escape_probability": 3.659568996350595e-05,
+    "worst_tur": 4.757541725177315,
+    "largest_u_um": 5.254814659364493,
+    "n_unmeasured": 0,
+    "blocking_findings": [],
+    "warnings": []
+   },
+   {
+    "label": "6",
+    "name": "risk, 2 stations (iso-risk)",
+    "author_role": "algorithm",
+    "plan_hash": "c33ccb7e0c8d885a1fd67831ff494ef84a305e335ccfc11e91751d3b361dce4c",
+    "feasible": true,
+    "n_stations": 2,
+    "n_shots": 57,
+    "n_readings": 57,
+    "time_per_station_model_min": 22.0,
+    "time_per_observation_model_min": 24.88095238095238,
+    "expected_wrong_decisions": 0.041817010628805454,
+    "expected_false_accepts": 4.173616597592821e-05,
+    "expected_false_rejects": 0.041944156888060774,
+    "escape_probability": 4.173558532384543e-05,
+    "worst_tur": 1.6932156077470408,
+    "largest_u_um": 14.764806020932271,
+    "n_unmeasured": 0,
+    "blocking_findings": [],
+    "warnings": []
+   },
+   {
+    "label": "7",
+    "name": "risk, 3 stations",
+    "author_role": "algorithm",
+    "plan_hash": "7cb10ee973d190dc0f055348bfc3d8b7f90729f37b2ccb1a6e09b7d7eb8328f8",
+    "feasible": true,
+    "n_stations": 3,
+    "n_shots": 86,
+    "n_readings": 86,
+    "time_per_station_model_min": 33.0,
+    "time_per_observation_model_min": 37.53968253968254,
+    "expected_wrong_decisions": 0.006960524657129211,
+    "expected_false_accepts": 3.910093334599481e-05,
+    "expected_false_rejects": 0.006919025177174131,
+    "escape_probability": 3.9100423748906896e-05,
+    "worst_tur": 2.3898113209388474,
+    "largest_u_um": 10.46107689797814,
+    "n_unmeasured": 0,
+    "blocking_findings": [],
+    "warnings": []
+   }
+  ],
+  "characteristics": {
+   "cluster1_profile_0": {
+    "tolerance_half_um": 50.0,
+    "plans": [
+     {
+      "label": "1",
+      "feasible": true,
+      "measured": true,
+      "u_um": 12.193757671533678,
+      "tur": 2.0502293610740265,
+      "pfa": 9.022373131454965e-10,
+      "pfr": 0.0007107418306576368,
+      "risk": 0.0007090903748211995,
+      "risk_minus_reference": 0.0,
+      "u_um_minus_reference": 0.0
+     },
+     {
+      "label": "2",
+      "feasible": true,
+      "measured": true,
+      "u_um": 5.824635545721848,
+      "tur": 4.292114039368921,
+      "pfa": 8.15728414986924e-10,
+      "pfr": 8.740574380099749e-07,
+      "risk": 8.868299533044234e-07,
+      "risk_minus_reference": -0.0007082035448678951,
+      "u_um_minus_reference": -6.36912212581183
+     },
+     {
+      "label": "3",
+      "feasible": true,
+      "measured": true,
+      "u_um": 2.6971119923748774,
+      "tur": 9.269173868448394,
+      "pfa": 6.582619350558801e-10,
+      "pfr": 1.0085401681395495e-08,
+      "risk": 1.0754664399681458e-08,
+      "risk_minus_reference": -0.0007090796201567998,
+      "u_um_minus_reference": -9.496645679158801
+     },
+     {
+      "label": "4",
+      "feasible": true,
+      "measured": true,
+      "u_um": 3.028717215520242,
+      "tur": 8.254319641295979,
+      "pfa": 6.863943012395625e-10,
+      "pfr": 1.580683661724856e-08,
+      "risk": 1.6612605370716716e-08,
+      "risk_minus_reference": -0.0007090737622158287,
+      "u_um_minus_reference": -9.165040456013436
+     },
+     {
+      "label": "5",
+      "feasible": true,
+      "measured": true,
+      "u_um": 5.254814659364493,
+      "tur": 4.757541725177315,
+      "pfa": 7.988916057879728e-10,
+      "pfr": 3.8586095485863254e-07,
+      "risk": 3.902496936835498e-07,
+      "risk_minus_reference": -0.0007087001251275159,
+      "u_um_minus_reference": -6.938943012169185
+     },
+     {
+      "label": "6",
+      "feasible": true,
+      "measured": true,
+      "u_um": 14.764806020932271,
+      "tur": 1.6932156077470408,
+      "pfa": 9.166917403164037e-10,
+      "pfr": 0.0031867323911986896,
+      "risk": 0.003142081550185293,
+      "risk_minus_reference": 0.0024329911753640933,
+      "u_um_minus_reference": 2.571048349398593
+     },
+     {
+      "label": "7",
+      "feasible": true,
+      "measured": true,
+      "u_um": 10.46107689797814,
+      "tur": 2.3898113209388474,
+      "pfa": 8.886315278664146e-10,
+      "pfr": 0.00018516187928373587,
+      "risk": 0.00018443580578502097,
+      "risk_minus_reference": -0.0005246545690361785,
+      "u_um_minus_reference": -1.732680773555538
+     }
+    ]
+   },
+   "cluster1_profile_1": {
+    "tolerance_half_um": 50.0,
+    "plans": [
+     {
+      "label": "1",
+      "feasible": true,
+      "measured": true,
+      "u_um": 11.032153006323016,
+      "tur": 2.2661034510372904,
+      "pfa": 8.935707009822361e-10,
+      "pfr": 0.00029869720192820983,
+      "risk": 0.0002965160262517904,
+      "risk_minus_reference": 0.0,
+      "u_um_minus_reference": 0.0
+     },
+     {
+      "label": "2",
+      "feasible": true,
+      "measured": true,
+      "u_um": 5.185058781345443,
+      "tur": 4.821546110517359,
+      "pfa": 7.966096626818932e-10,
+      "pfr": 3.487183530973112e-07,
+      "risk": 3.53986045642219e-07,
+      "risk_minus_reference": -0.0002961620402061482,
+      "u_um_minus_reference": -5.847094224977573
+     },
+     {
+      "label": "3",
+      "feasible": true,
+      "measured": true,
+      "u_um": 2.3602958878392757,
+      "tur": 10.591892367734523,
+      "pfa": 6.243756061512777e-10,
+      "pfr": 6.442678098944785e-09,
+      "risk": 7.067917549160314e-09,
+      "risk_minus_reference": -0.00029650895833424124,
+      "u_um_minus_reference": -8.67185711848374
+     },
+     {
+      "label": "4",
+      "feasible": true,
+      "measured": true,
+      "u_um": 2.580352457156712,
+      "tur": 9.688598908517902,
+      "pfa": 6.471865601484836e-10,
+      "pfr": 8.62726742603381e-09,
+      "risk": 9.356521782962429e-09,
+      "risk_minus_reference": -0.00029650666973000744,
+      "u_um_minus_reference": -8.451800549166304
+     },
+     {
+      "label": "5",
+      "feasible": true,
+      "measured": true,
+      "u_um": 4.823381069136443,
+      "tur": 5.183086229692379,
+      "pfa": 7.838738802501239e-10,
+      "pfr": 2.0588012526476817e-07,
+      "risk": 2.0883761649653732e-07,
+      "risk_minus_reference": -0.00029630718863529385,
+      "u_um_minus_reference": -6.208771937186573
+     },
+     {
+      "label": "6",
+      "feasible": true,
+      "measured": true,
+      "u_um": 13.674454899576245,
+      "tur": 1.828226440000524,
+      "pfa": 9.112088234250752e-10,
+      "pfr": 0.0017941500351075623,
+      "risk": 0.0017765058250791767,
+      "risk_minus_reference": 0.0014799897988273863,
+      "u_um_minus_reference": 2.6423018932532294
+     },
+     {
+      "label": "7",
+      "feasible": true,
+      "measured": true,
+      "u_um": 9.507509352758039,
+      "tur": 2.6295004372252064,
+      "pfa": 8.791219418526516e-10,
+      "pfr": 7.657842339674502e-05,
+      "risk": 7.636747055092914e-05,
+      "risk_minus_reference": -0.00022014855570086123,
+      "u_um_minus_reference": -1.5246436535649774
+     }
+    ]
+   },
+   "cluster1_profile_2": {
+    "tolerance_half_um": 50.0,
+    "plans": [
+     {
+      "label": "1",
+      "feasible": true,
+      "measured": true,
+      "u_um": 10.209589169885747,
+      "tur": 2.4486783536540453,
+      "pfa": 8.862884949550751e-10,
+      "pfr": 0.00014825122484982844,
+      "risk": 0.000147350492841973,
+      "risk_minus_reference": 0.0,
+      "u_um_minus_reference": 0.0
+     },
+     {
+      "label": "2",
+      "feasible": true,
+      "measured": true,
+      "u_um": 4.795952479758459,
+      "tur": 5.21272888034518,
+      "pfa": 7.828413691113541e-10,
+      "pfr": 1.9779636460399604e-07,
+      "risk": 2.0032417720429825e-07,
+      "risk_minus_reference": -0.0001471501686647687,
+      "u_um_minus_reference": -5.413636690127288
+     },
+     {
+      "label": "3",
+      "feasible": true,
+      "measured": true,
+      "u_um": 2.921993997361128,
+      "tur": 8.555801285895065,
+      "pfa": 6.77835484154448e-10,
+      "pfr": 1.3664745305143674e-08,
+      "risk": 1.4511535679763763e-08,
+      "risk_minus_reference": -0.00014733598130629323,
+      "u_um_minus_reference": -7.28759517252462
+     },
+     {
+      "label": "4",
+      "feasible": true,
+      "measured": true,
+      "u_um": 3.0310584947077235,
+      "tur": 8.247943760785349,
+      "pfa": 6.865771817303866e-10,
+      "pfr": 1.5857590275319983e-08,
+      "risk": 1.6661063265456972e-08,
+      "risk_minus_reference": -0.00014733383177870752,
+      "u_um_minus_reference": -7.178530675178024
+     },
+     {
+      "label": "5",
+      "feasible": true,
+      "measured": true,
+      "u_um": 4.834147033370887,
+      "tur": 5.1715431548566935,
+      "pfa": 7.842764295225837e-10,
+      "pfr": 2.0914224779785911e-07,
+      "risk": 2.1226353452568445e-07,
+      "risk_minus_reference": -0.0001471382293074473,
+      "u_um_minus_reference": -5.37544213651486
+     },
+     {
+      "label": "6",
+      "feasible": true,
+      "measured": true,
+      "u_um": 12.807195668910996,
+      "tur": 1.9520276449501428,
+      "pfa": 9.06198758562574e-10,
+      "pfr": 0.0010666894753996947,
+      "risk": 0.0010540553252492487,
+      "risk_minus_reference": 0.0009067048324072756,
+      "u_um_minus_reference": 2.5976064990252485
+     },
+     {
+      "label": "7",
+      "feasible": true,
+      "measured": true,
+      "u_um": 8.775094837705197,
+      "tur": 2.8489720581228304,
+      "pfa": 8.704882286438154e-10,
+      "pfr": 3.600586057600974e-05,
+      "risk": 3.597107197131456e-05,
+      "risk_minus_reference": -0.00011137942087065844,
+      "u_um_minus_reference": -1.4344943321805506
+     }
+    ]
+   },
+   "cluster2_profile_0": {
+    "tolerance_half_um": 50.0,
+    "plans": [
+     {
+      "label": "1",
+      "feasible": true,
+      "measured": true,
+      "u_um": 10.370638349808704,
+      "tur": 2.410651992358903,
+      "pfa": 1.5014095918341783e-05,
+      "pfr": 0.13315147127589477,
+      "risk": 0.13267890598253604,
+      "risk_minus_reference": 0.0,
+      "u_um_minus_reference": 0.0
+     },
+     {
+      "label": "2",
+      "feasible": true,
+      "measured": true,
+      "u_um": 4.914310597623733,
+      "tur": 5.087183543524601,
+      "pfa": 1.412345899437601e-05,
+      "pfr": 0.018554063556316586,
+      "risk": 0.018459330310974374,
+      "risk_minus_reference": -0.11421957567156166,
+      "u_um_minus_reference": -5.456327752184971
+     },
+     {
+      "label": "3",
+      "feasible": true,
+      "measured": true,
+      "u_um": 2.989676389388669,
+      "tur": 8.362109052582783,
+      "pfa": 1.3091749060269617e-05,
+      "pfr": 0.00228494198101012,
+      "risk": 0.002300127856112648,
+      "risk_minus_reference": -0.1303787781264234,
+      "u_um_minus_reference": -7.380961960420035
+     },
+     {
+      "label": "4",
+      "feasible": true,
+      "measured": true,
+      "u_um": 3.032197278640185,
+      "tur": 8.244846130595917,
+      "pfa": 1.3127329820215477e-05,
+      "pfr": 0.002433325386343589,
+      "risk": 0.0024479333259489096,
+      "risk_minus_reference": -0.13023097265658712,
+      "u_um_minus_reference": -7.3384410711685195
+     },
+     {
+      "label": "5",
+      "feasible": true,
+      "measured": true,
+      "u_um": 2.456029201425083,
+      "tur": 10.179032067490906,
+      "pfa": 1.2554671180043417e-05,
+      "pfr": 0.0009646863987073729,
+      "risk": 0.0009803245312990038,
+      "risk_minus_reference": -0.13169858145123703,
+      "u_um_minus_reference": -7.914609148383621
+     },
+     {
+      "label": "6",
+      "feasible": true,
+      "measured": true,
+      "u_um": 4.6623888260332835,
+      "tur": 5.362058149334954,
+      "pfa": 1.4034074293519404e-05,
+      "pfr": 0.015197887989366667,
+      "risk": 0.015197018978845903,
+      "risk_minus_reference": -0.11748188700369014,
+      "u_um_minus_reference": -5.708249523775421
+     },
+     {
+      "label": "7",
+      "feasible": true,
+      "measured": true,
+      "u_um": 3.170084458445585,
+      "tur": 7.886225218194491,
+      "pfa": 1.3236813535586956e-05,
+      "pfr": 0.0029666589720258635,
+      "risk": 0.002978497136593612,
+      "risk_minus_reference": -0.12970040884594242,
+      "u_um_minus_reference": -7.2005538913631195
+     }
+    ]
+   },
+   "cluster2_profile_1": {
+    "tolerance_half_um": 50.0,
+    "plans": [
+     {
+      "label": "1",
+      "feasible": true,
+      "measured": true,
+      "u_um": 10.963285333482576,
+      "tur": 2.2803383511006867,
+      "pfa": 1.5058202025214722e-05,
+      "pfr": 0.14552482526409474,
+      "risk": 0.14515950448014442,
+      "risk_minus_reference": 0.0,
+      "u_um_minus_reference": 0.0
+     },
+     {
+      "label": "2",
+      "feasible": true,
+      "measured": true,
+      "u_um": 4.998149992934943,
+      "tur": 5.001850691823647,
+      "pfa": 1.4151299298249212e-05,
+      "pfr": 0.019751497066904797,
+      "risk": 0.01963622123856856,
+      "risk_minus_reference": -0.12552328324157586,
+      "u_um_minus_reference": -5.965135340547633
+     },
+     {
+      "label": "3",
+      "feasible": true,
+      "measured": true,
+      "u_um": 2.492342840157488,
+      "tur": 10.030722738939192,
+      "pfa": 1.2597488701982004e-05,
+      "pfr": 0.0010273017721144839,
+      "risk": 0.0010436295434126483,
+      "risk_minus_reference": -0.14411587493673178,
+      "u_um_minus_reference": -8.470942493325088
+     },
+     {
+      "label": "4",
+      "feasible": true,
+      "measured": true,
+      "u_um": 2.5835667602868555,
+      "tur": 9.676544993644457,
+      "pfa": 1.2700485773563856e-05,
+      "pfr": 0.0011999226197514743,
+      "risk": 0.0012164866954521298,
+      "risk_minus_reference": -0.1439430177846923,
+      "u_um_minus_reference": -8.37971857319572
+     },
+     {
+      "label": "5",
+      "feasible": true,
+      "measured": true,
+      "u_um": 1.8264775380950913,
+      "tur": 13.687548561956875,
+      "pfa": 1.1596314992098428e-05,
+      "pfr": 0.0002969708344221089,
+      "risk": 0.0003095311757509044,
+      "risk_minus_reference": -0.1448499733043935,
+      "u_um_minus_reference": -9.136807795387485
+     },
+     {
+      "label": "6",
+      "feasible": true,
+      "measured": true,
+      "u_um": 4.026130897848929,
+      "tur": 6.209435469014915,
+      "pfa": 1.3761505700463353e-05,
+      "pfr": 0.008406371603544946,
+      "risk": 0.008407178223347727,
+      "risk_minus_reference": -0.1367523262567967,
+      "u_um_minus_reference": -6.937154435633647
+     },
+     {
+      "label": "7",
+      "feasible": true,
+      "measured": true,
+      "u_um": 2.632515859934526,
+      "tur": 9.49661894938091,
+      "pfa": 1.2753209131051857e-05,
+      "pfr": 0.0013021440214639598,
+      "risk": 0.0013178326891236027,
+      "risk_minus_reference": -0.1438416717910208,
+      "u_um_minus_reference": -8.330769473548049
+     }
+    ]
+   },
+   "cluster2_profile_2": {
+    "tolerance_half_um": 50.0,
+    "plans": [
+     {
+      "label": "1",
+      "feasible": true,
+      "measured": true,
+      "u_um": 11.936454610901004,
+      "tur": 2.0944242503271173,
+      "pfa": 1.5121212684075456e-05,
+      "pfr": 0.16476330755906782,
+      "risk": 0.16430067443896876,
+      "risk_minus_reference": 0.0,
+      "u_um_minus_reference": 0.0
+     },
+     {
+      "label": "2",
+      "feasible": true,
+      "measured": true,
+      "u_um": 5.364769983267538,
+      "tur": 4.660032038274485,
+      "pfa": 1.4263239137367168e-05,
+      "pfr": 0.025434060303887562,
+      "risk": 0.02543178187714298,
+      "risk_minus_reference": -0.13886889256182577,
+      "u_um_minus_reference": -6.5716846276334655
+     },
+     {
+      "label": "3",
+      "feasible": true,
+      "measured": true,
+      "u_um": 2.769290895135906,
+      "tur": 9.027581769727048,
+      "pfa": 1.2891904248105996e-05,
+      "pfr": 0.001626606676878392,
+      "risk": 0.0016409502980685383,
+      "risk_minus_reference": -0.1626597241409002,
+      "u_um_minus_reference": -9.167163715765097
+     },
+     {
+      "label": "4",
+      "feasible": true,
+      "measured": true,
+      "u_um": 3.032197293132955,
+      "tur": 8.244846091188634,
+      "pfa": 1.3127329832190922e-05,
+      "pfr": 0.0024333254381718296,
+      "risk": 0.002447933377546581,
+      "risk_minus_reference": -0.16185274106142217,
+      "u_um_minus_reference": -8.90425731776805
+     },
+     {
+      "label": "5",
+      "feasible": true,
+      "measured": true,
+      "u_um": 2.365261711157389,
+      "tur": 10.569654885152985,
+      "pfa": 1.2442782927656875e-05,
+      "pfr": 0.0008222315771702506,
+      "risk": 0.0008349175429427994,
+      "risk_minus_reference": -0.16346575689602597,
+      "u_um_minus_reference": -9.571192899743615
+     },
+     {
+      "label": "6",
+      "feasible": true,
+      "measured": true,
+      "u_um": 4.4172999502803805,
+      "tur": 5.659565861814109,
+      "pfa": 1.3937851882623144e-05,
+      "pfr": 0.012292325393443217,
+      "risk": 0.012240170726098103,
+      "risk_minus_reference": -0.15206050371287066,
+      "u_um_minus_reference": -7.519154660620623
+     },
+     {
+      "label": "7",
+      "feasible": true,
+      "measured": true,
+      "u_um": 3.0092895222370895,
+      "tur": 8.307608761225186,
+      "pfa": 1.3108272437657637e-05,
+      "pfr": 0.0023524760204278175,
+      "risk": 0.002367420483104732,
+      "risk_minus_reference": -0.16193325395586403,
+      "u_um_minus_reference": -8.927165088663914
+     }
+    ]
+   }
+  },
+  "ranking_by_expected_wrong_decisions": [
+   "5",
+   "3",
+   "4",
+   "7",
+   "6",
+   "2",
+   "1"
+  ],
+  "caveat": "An algorithm plan is the best a differential-evolution search found, not provably the best; a plan with lower risk is not thereby better on anything this model does not contain"
+ },
+ "reviews": [
+  {
+   "plan": {
+    "name": "synthetic: 4 evenly spaced at 1.25 m",
+    "author_role": "synthetic",
+    "source": "SYNTHETIC demonstration: 4 stations evenly spaced in arc length round the track at 1.25 m, s = (k + 0.5) x perimeter / 4; a rule that does not look at the part. Not an engineer's plan.",
+    "created": "2026-11-30T00:36:57Z",
+    "frame": "cell",
+    "plan_hash": "0f3dfddf1f021858ed167d5f03956376c9505fabb5c4f6c25d17b9f9ed60f456",
+    "file_hash": "6c51cd82adc199433b3b5ec949dd3c0094e8b03bc3023d48d2c6924bdc1881cb",
+    "n_stations": 4
+   },
+   "context_id": "076258b771fae3f0ecb397c1aea842d35e03482bf36aac7cc0566fba8ed5bc22",
+   "stations": [
+    {
+     "index": 1,
+     "position_cell_m": [
+      7.087942194439155,
+      -4.25,
+      1.25
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 22,
+     "n_targets_visible": 22,
+     "targets_listed": false,
+     "track": {
+      "s_m": 7.087942194439155,
+      "height_m": 1.25
+     }
+    },
+    {
+     "index": 2,
+     "position_cell_m": [
+      19.230040156458085,
+      -0.4114125359685524,
+      1.25
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 27,
+     "n_targets_visible": 27,
+     "targets_listed": false,
+     "track": {
+      "s_m": 21.263826583317467,
+      "height_m": 1.25
+     }
+    },
+    {
+     "index": 3,
+     "position_cell_m": [
+      7.9120578055608455,
+      4.25,
+      1.25
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 22,
+     "n_targets_visible": 22,
+     "targets_listed": false,
+     "track": {
+      "s_m": 35.439710972195776,
+      "height_m": 1.25
+     }
+    },
+    {
+     "index": 4,
+     "position_cell_m": [
+      -4.230040156458084,
+      0.4114125359685528,
+      1.25
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 27,
+     "n_targets_visible": 27,
+     "targets_listed": false,
+     "track": {
+      "s_m": 49.615595361074085,
+      "height_m": 1.25
+     }
+    }
+   ],
+   "n_stations": 4,
+   "n_shots": 98,
+   "n_readings": 98,
+   "time_min": {
+    "per_station_model_min": 44.0,
+    "per_observation_model_min": 42.77777777777778
+   },
+   "feasible": true,
+   "findings": [],
+   "characteristics": [
+    {
+     "name": "cluster1_profile_0",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 12.193757671533678,
+     "tur": 2.0502293610740265,
+     "pfa": 9.022373131454965e-10,
+     "pfr": 0.0007107418306576368,
+     "risk_exact": 0.00071074273289495,
+     "risk": 0.0007090903748211995,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster1_profile_1",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 11.032153006323016,
+     "tur": 2.2661034510372904,
+     "pfa": 8.935707009822361e-10,
+     "pfr": 0.00029869720192820983,
+     "risk_exact": 0.00029869809549891083,
+     "risk": 0.0002965160262517904,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster1_profile_2",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 10.209589169885747,
+     "tur": 2.4486783536540453,
+     "pfa": 8.862884949550751e-10,
+     "pfr": 0.00014825122484982844,
+     "risk_exact": 0.0001482521111383234,
+     "risk": 0.000147350492841973,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_0",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 10.370638349808704,
+     "tur": 2.410651992358903,
+     "pfa": 1.5014095918341783e-05,
+     "pfr": 0.13315147127589477,
+     "risk_exact": 0.1331664853718131,
+     "risk": 0.13267890598253604,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_1",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 10.963285333482576,
+     "tur": 2.2803383511006867,
+     "pfa": 1.5058202025214722e-05,
+     "pfr": 0.14552482526409474,
+     "risk_exact": 0.14553988346611996,
+     "risk": 0.14515950448014442,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_2",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 11.936454610901004,
+     "tur": 2.0944242503271173,
+     "pfa": 1.5121212684075456e-05,
+     "pfr": 0.16476330755906782,
+     "risk_exact": 0.1647784287717519,
+     "risk": 0.16430067443896876,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    }
+   ],
+   "totals": {
+    "expected_wrong_decisions": 0.44329204179556414,
+    "expected_false_accepts": 4.519619272414104e-05,
+    "expected_false_rejects": 0.44459729435649303,
+    "expected_wrong_decisions_exact": 0.4446424905492171,
+    "risk_model_vs_exact_relative_gap": 0.0030371563275136374,
+    "escape_probability": 4.519551179144313e-05,
+    "n_characteristics": 6,
+    "n_measured": 6,
+    "n_unmeasured": 0,
+    "risk_from_unmeasured": 0.0,
+    "worst_tur": 2.0502293610740265,
+    "largest_u_um": 12.193757671533678
+   },
+   "provenance": {
+    "tracker_model": "npl_residual",
+    "tracker_label": "sensor noise + NPL geometric parameters (Hughes 2011 residual), consider mode",
+    "tracker": {
+     "sigma_d_um": 1.2160000000000002,
+     "sigma_azimuth_arcsec": 0.485,
+     "sigma_elevation_arcsec": 0.694,
+     "systematic_floor_um": 0.0,
+     "geometric_parameters": "NPL 16-parameter model, consider mode (shared by every station of a tracker)",
+     "parameter_set_hash": "9cd55cc3ce8790257f1242ef60dd9292d42f14d871c104dd7e158126c447eb81",
+     "floor_excludes_geometric_parameters": false
+    },
+    "settings": {
+     "tracker_model": "npl_residual",
+     "systematic_floor_um": 0.0,
+     "decision_rule": "simple",
+     "n_builds": null,
+     "require_all_characteristics": false,
+     "elevation_limits": "none",
+     "de_maxiter": 150,
+     "de_popsize": 25,
+     "de_tol": 1e-08,
+     "seed": 0
+    },
+    "decision_rule": "simple acceptance (acceptance limits = tolerance limits)",
+    "uncertainty_reference": {
+     "datum_referenced": true,
+     "method": "deviation of each point from a rigid best fit of 20 datum targets (S-transformation; planning.cell.PartFrameScorer)"
+    },
+    "elevation_limits": "none",
+    "process_priors": [
+     {
+      "name": "high-capability",
+      "members": [
+       "cluster1_profile_0",
+       "cluster1_profile_1",
+       "cluster1_profile_2"
+      ],
+      "mean_um": 0.0,
+      "std_um": 8.333333333333334,
+      "n_builds": null,
+      "placeholder": true,
+      "source": "PLACEHOLDER: the built-in factory cell's synthetic process statistics (TODO(source): real data)"
+     },
+     {
+      "name": "marginal (stress case)",
+      "members": [
+       "cluster2_profile_0",
+       "cluster2_profile_1",
+       "cluster2_profile_2"
+      ],
+      "mean_um": 38.0,
+      "std_um": 3.0,
+      "n_builds": null,
+      "placeholder": true,
+      "source": "PLACEHOLDER: STRESS CASE: the experiments' marginal cluster, mean +38 um and std 3 um (Cpk 1.33), the margin lost to offset (TODO(source): real data)"
+     }
+    ],
+    "process_priors_include_placeholder": true,
+    "scene": {
+     "label": "built-in factory cell (synthetic; STRESS CASE: marginal process +38 um / 3 um, Cpk 1.33)",
+     "kind": "factory_cell",
+     "scene_hash": "28bc5693447718b4c88eac13d4dec3a4f52fe10d0ff4cacb231a8b997f3d92a2",
+     "n_targets": 54,
+     "n_characteristics": 6,
+     "n_datum_targets": 20
+    },
+    "placement_assumed": false,
+    "reference_network": "synthetic: the built-in cell's placeholder reference nests",
+    "scene_notes": [
+     "synthetic scene: every dimension, tolerance, process statistic and the reference network are placeholders (docs/cell_experiment.md, 'Placeholders needing real data')"
+    ],
+    "orientation_convention": "each station is a levelled tracker (standing axis vertical) turned to face the centroid of the scene's targets; with the sensor-noise model the turn changes nothing, with the NPL geometric parameters it changes uncertainties by a few tenths of a percent",
+    "first_station": "station 1, the first listed, is the anchor the other stations are tied to",
+    "time_basis": "two readings of one published timing (Hughes et al. 2011: 5 stations, 126 readings, 55 minutes): proportional to the number of stations, or to the number of readings; neither is a measured time for this cell",
+    "git": {
+     "commit": "4af01d6c94b0d552fba86b1095c4ce9c4b816390",
+     "dirty": false
+    }
+   },
+   "schema_version": 1
+  },
+  {
+   "plan": {
+    "name": "A0, 4 stations",
+    "author_role": "algorithm",
+    "source": "review.algorithm_counterparts (same_count): objective A0, 4 stations, differential evolution maxiter 150 popsize 25 seed 0",
+    "created": "2026-11-30T00:38:39Z",
+    "frame": "cell",
+    "plan_hash": "f87241b9f62414f20712f7e4f7e9bd4b08e899df4dc562b8a4050afcca60050d",
+    "file_hash": "e2566c4361b297bf1b1408a6a21fce46c68f0d11e8795865cc48db26d1164dd3",
+    "n_stations": 4
+   },
+   "context_id": "076258b771fae3f0ecb397c1aea842d35e03482bf36aac7cc0566fba8ed5bc22",
+   "stations": [
+    {
+     "index": 1,
+     "position_cell_m": [
+      10.258159942555519,
+      -4.25,
+      2.9995858397588915
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 29,
+     "n_targets_visible": 29,
+     "targets_listed": false,
+     "track": {
+      "s_m": 10.258159942555519,
+      "height_m": 2.9995858397588915
+     }
+    },
+    {
+     "index": 2,
+     "position_cell_m": [
+      10.310665064618135,
+      -4.25,
+      0.8000273258721755
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 22,
+     "n_targets_visible": 22,
+     "targets_listed": false,
+     "track": {
+      "s_m": 10.310665064618135,
+      "height_m": 0.8000273258721755
+     }
+    },
+    {
+     "index": 3,
+     "position_cell_m": [
+      4.746035102666308,
+      4.25,
+      2.459466658973331
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 29,
+     "n_targets_visible": 29,
+     "targets_listed": false,
+     "track": {
+      "s_m": 38.60573367509031,
+      "height_m": 2.459466658973331
+     }
+    },
+    {
+     "index": 4,
+     "position_cell_m": [
+      4.701053216807562,
+      4.25,
+      0.8000915286783514
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 22,
+     "n_targets_visible": 22,
+     "targets_listed": false,
+     "track": {
+      "s_m": 38.65071556094906,
+      "height_m": 0.8000915286783514
+     }
+    }
+   ],
+   "n_stations": 4,
+   "n_shots": 102,
+   "n_readings": 102,
+   "time_min": {
+    "per_station_model_min": 44.0,
+    "per_observation_model_min": 44.523809523809526
+   },
+   "feasible": true,
+   "findings": [],
+   "characteristics": [
+    {
+     "name": "cluster1_profile_0",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 5.824635545721848,
+     "tur": 4.292114039368921,
+     "pfa": 8.15728414986924e-10,
+     "pfr": 8.740574380099749e-07,
+     "risk_exact": 8.748731664249618e-07,
+     "risk": 8.868299533044234e-07,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster1_profile_1",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 5.185058781345443,
+     "tur": 4.821546110517359,
+     "pfa": 7.966096626818932e-10,
+     "pfr": 3.487183530973112e-07,
+     "risk_exact": 3.4951496275999307e-07,
+     "risk": 3.53986045642219e-07,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster1_profile_2",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 4.795952479758459,
+     "tur": 5.21272888034518,
+     "pfa": 7.828413691113541e-10,
+     "pfr": 1.9779636460399604e-07,
+     "risk_exact": 1.985792059731074e-07,
+     "risk": 2.0032417720429825e-07,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_0",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 4.914310597623733,
+     "tur": 5.087183543524601,
+     "pfa": 1.412345899437601e-05,
+     "pfr": 0.018554063556316586,
+     "risk_exact": 0.01856818701531096,
+     "risk": 0.018459330310974374,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_1",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 4.998149992934943,
+     "tur": 5.001850691823647,
+     "pfa": 1.4151299298249212e-05,
+     "pfr": 0.019751497066904797,
+     "risk_exact": 0.019765648366203047,
+     "risk": 0.01963622123856856,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_2",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 5.364769983267538,
+     "tur": 4.660032038274485,
+     "pfa": 1.4263239137367168e-05,
+     "pfr": 0.025434060303887562,
+     "risk_exact": 0.02544832354302493,
+     "risk": 0.02543178187714298,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    }
+   ],
+   "totals": {
+    "expected_wrong_decisions": 0.06352877456686207,
+    "expected_false_accepts": 4.254039260943917e-05,
+    "expected_false_rejects": 0.06374104149926466,
+    "expected_wrong_decisions_exact": 0.0637835818918741,
+    "risk_model_vs_exact_relative_gap": 0.003994873248792711,
+    "escape_probability": 4.2539789355468854e-05,
+    "n_characteristics": 6,
+    "n_measured": 6,
+    "n_unmeasured": 0,
+    "risk_from_unmeasured": 0.0,
+    "worst_tur": 4.292114039368921,
+    "largest_u_um": 5.824635545721848
+   },
+   "provenance": {
+    "tracker_model": "npl_residual",
+    "tracker_label": "sensor noise + NPL geometric parameters (Hughes 2011 residual), consider mode",
+    "tracker": {
+     "sigma_d_um": 1.2160000000000002,
+     "sigma_azimuth_arcsec": 0.485,
+     "sigma_elevation_arcsec": 0.694,
+     "systematic_floor_um": 0.0,
+     "geometric_parameters": "NPL 16-parameter model, consider mode (shared by every station of a tracker)",
+     "parameter_set_hash": "9cd55cc3ce8790257f1242ef60dd9292d42f14d871c104dd7e158126c447eb81",
+     "floor_excludes_geometric_parameters": false
+    },
+    "settings": {
+     "tracker_model": "npl_residual",
+     "systematic_floor_um": 0.0,
+     "decision_rule": "simple",
+     "n_builds": null,
+     "require_all_characteristics": false,
+     "elevation_limits": "none",
+     "de_maxiter": 150,
+     "de_popsize": 25,
+     "de_tol": 1e-08,
+     "seed": 0
+    },
+    "decision_rule": "simple acceptance (acceptance limits = tolerance limits)",
+    "uncertainty_reference": {
+     "datum_referenced": true,
+     "method": "deviation of each point from a rigid best fit of 20 datum targets (S-transformation; planning.cell.PartFrameScorer)"
+    },
+    "elevation_limits": "none",
+    "process_priors": [
+     {
+      "name": "high-capability",
+      "members": [
+       "cluster1_profile_0",
+       "cluster1_profile_1",
+       "cluster1_profile_2"
+      ],
+      "mean_um": 0.0,
+      "std_um": 8.333333333333334,
+      "n_builds": null,
+      "placeholder": true,
+      "source": "PLACEHOLDER: the built-in factory cell's synthetic process statistics (TODO(source): real data)"
+     },
+     {
+      "name": "marginal (stress case)",
+      "members": [
+       "cluster2_profile_0",
+       "cluster2_profile_1",
+       "cluster2_profile_2"
+      ],
+      "mean_um": 38.0,
+      "std_um": 3.0,
+      "n_builds": null,
+      "placeholder": true,
+      "source": "PLACEHOLDER: STRESS CASE: the experiments' marginal cluster, mean +38 um and std 3 um (Cpk 1.33), the margin lost to offset (TODO(source): real data)"
+     }
+    ],
+    "process_priors_include_placeholder": true,
+    "scene": {
+     "label": "built-in factory cell (synthetic; STRESS CASE: marginal process +38 um / 3 um, Cpk 1.33)",
+     "kind": "factory_cell",
+     "scene_hash": "28bc5693447718b4c88eac13d4dec3a4f52fe10d0ff4cacb231a8b997f3d92a2",
+     "n_targets": 54,
+     "n_characteristics": 6,
+     "n_datum_targets": 20
+    },
+    "placement_assumed": false,
+    "reference_network": "synthetic: the built-in cell's placeholder reference nests",
+    "scene_notes": [
+     "synthetic scene: every dimension, tolerance, process statistic and the reference network are placeholders (docs/cell_experiment.md, 'Placeholders needing real data')"
+    ],
+    "orientation_convention": "each station is a levelled tracker (standing axis vertical) turned to face the centroid of the scene's targets; with the sensor-noise model the turn changes nothing, with the NPL geometric parameters it changes uncertainties by a few tenths of a percent",
+    "first_station": "station 1, the first listed, is the anchor the other stations are tied to",
+    "time_basis": "two readings of one published timing (Hughes et al. 2011: 5 stations, 126 readings, 55 minutes): proportional to the number of stations, or to the number of readings; neither is a measured time for this cell",
+    "git": {
+     "commit": "4af01d6c94b0d552fba86b1095c4ce9c4b816390",
+     "dirty": false
+    }
+   },
+   "schema_version": 1
+  },
+  {
+   "plan": {
+    "name": "A1, 4 stations",
+    "author_role": "algorithm",
+    "source": "review.algorithm_counterparts (same_count): objective A1, 4 stations, differential evolution maxiter 150 popsize 25 seed 0",
+    "created": "2026-11-30T00:40:23Z",
+    "frame": "cell",
+    "plan_hash": "be9aaa9a359463698b0438aea9fbb350d78fd3490c21a021010f0c8445a8522a",
+    "file_hash": "c7c5393322447ae4c7fa2c3f55bf600c9c1318d72c755bbf739812ca2abf32b8",
+    "n_stations": 4
+   },
+   "context_id": "076258b771fae3f0ecb397c1aea842d35e03482bf36aac7cc0566fba8ed5bc22",
+   "stations": [
+    {
+     "index": 1,
+     "position_cell_m": [
+      2.4243643193114224,
+      -4.25,
+      2.9722348192734147
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 29,
+     "n_targets_visible": 29,
+     "targets_listed": false,
+     "track": {
+      "s_m": 2.4243643193114224,
+      "height_m": 2.9722348192734147
+     }
+    },
+    {
+     "index": 2,
+     "position_cell_m": [
+      10.211501693121107,
+      -4.25,
+      1.6904478064255146
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 30,
+     "n_targets_visible": 30,
+     "targets_listed": false,
+     "track": {
+      "s_m": 10.211501693121107,
+      "height_m": 1.6904478064255146
+     }
+    },
+    {
+     "index": 3,
+     "position_cell_m": [
+      9.57429138738787,
+      4.25,
+      1.690584846659064
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 30,
+     "n_targets_visible": 30,
+     "targets_listed": false,
+     "track": {
+      "s_m": 33.77747739036875,
+      "height_m": 1.690584846659064
+     }
+    },
+    {
+     "index": 4,
+     "position_cell_m": [
+      -0.874497652934619,
+      4.159056846811768,
+      0.9495856484753159
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 27,
+     "n_targets_visible": 27,
+     "targets_listed": false,
+     "track": {
+      "s_m": 44.23255792862019,
+      "height_m": 0.9495856484753159
+     }
+    }
+   ],
+   "n_stations": 4,
+   "n_shots": 116,
+   "n_readings": 116,
+   "time_min": {
+    "per_station_model_min": 44.0,
+    "per_observation_model_min": 50.63492063492063
+   },
+   "feasible": true,
+   "findings": [],
+   "characteristics": [
+    {
+     "name": "cluster1_profile_0",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 2.6971119923748774,
+     "tur": 9.269173868448394,
+     "pfa": 6.582619350558801e-10,
+     "pfr": 1.0085401681395495e-08,
+     "risk_exact": 1.0743663616451375e-08,
+     "risk": 1.0754664399681458e-08,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster1_profile_1",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 2.3602958878392757,
+     "tur": 10.591892367734523,
+     "pfa": 6.243756061512777e-10,
+     "pfr": 6.442678098944785e-09,
+     "risk_exact": 7.067053705096062e-09,
+     "risk": 7.067917549160314e-09,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster1_profile_2",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 2.921993997361128,
+     "tur": 8.555801285895065,
+     "pfa": 6.77835484154448e-10,
+     "pfr": 1.3664745305143674e-08,
+     "risk_exact": 1.4342580789298123e-08,
+     "risk": 1.4511535679763763e-08,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_0",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 2.989676389388669,
+     "tur": 8.362109052582783,
+     "pfa": 1.3091749060269617e-05,
+     "pfr": 0.00228494198101012,
+     "risk_exact": 0.0022980337300703897,
+     "risk": 0.002300127856112648,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_1",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 2.492342840157488,
+     "tur": 10.030722738939192,
+     "pfa": 1.2597488701982004e-05,
+     "pfr": 0.0010273017721144839,
+     "risk_exact": 0.0010398992608164658,
+     "risk": 0.0010436295434126483,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_2",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 2.769290895135906,
+     "tur": 9.027581769727048,
+     "pfa": 1.2891904248105996e-05,
+     "pfr": 0.001626606676878392,
+     "risk_exact": 0.001639498581126498,
+     "risk": 0.0016409502980685383,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    }
+   ],
+   "totals": {
+    "expected_wrong_decisions": 0.004984740031711463,
+    "expected_false_accepts": 3.858310248338298e-05,
+    "expected_false_rejects": 0.004938880622828081,
+    "expected_wrong_decisions_exact": 0.004977463725311464,
+    "risk_model_vs_exact_relative_gap": 0.0014618502115841027,
+    "escape_probability": 3.8582606303517243e-05,
+    "n_characteristics": 6,
+    "n_measured": 6,
+    "n_unmeasured": 0,
+    "risk_from_unmeasured": 0.0,
+    "worst_tur": 8.362109052582783,
+    "largest_u_um": 2.989676389388669
+   },
+   "provenance": {
+    "tracker_model": "npl_residual",
+    "tracker_label": "sensor noise + NPL geometric parameters (Hughes 2011 residual), consider mode",
+    "tracker": {
+     "sigma_d_um": 1.2160000000000002,
+     "sigma_azimuth_arcsec": 0.485,
+     "sigma_elevation_arcsec": 0.694,
+     "systematic_floor_um": 0.0,
+     "geometric_parameters": "NPL 16-parameter model, consider mode (shared by every station of a tracker)",
+     "parameter_set_hash": "9cd55cc3ce8790257f1242ef60dd9292d42f14d871c104dd7e158126c447eb81",
+     "floor_excludes_geometric_parameters": false
+    },
+    "settings": {
+     "tracker_model": "npl_residual",
+     "systematic_floor_um": 0.0,
+     "decision_rule": "simple",
+     "n_builds": null,
+     "require_all_characteristics": false,
+     "elevation_limits": "none",
+     "de_maxiter": 150,
+     "de_popsize": 25,
+     "de_tol": 1e-08,
+     "seed": 0
+    },
+    "decision_rule": "simple acceptance (acceptance limits = tolerance limits)",
+    "uncertainty_reference": {
+     "datum_referenced": true,
+     "method": "deviation of each point from a rigid best fit of 20 datum targets (S-transformation; planning.cell.PartFrameScorer)"
+    },
+    "elevation_limits": "none",
+    "process_priors": [
+     {
+      "name": "high-capability",
+      "members": [
+       "cluster1_profile_0",
+       "cluster1_profile_1",
+       "cluster1_profile_2"
+      ],
+      "mean_um": 0.0,
+      "std_um": 8.333333333333334,
+      "n_builds": null,
+      "placeholder": true,
+      "source": "PLACEHOLDER: the built-in factory cell's synthetic process statistics (TODO(source): real data)"
+     },
+     {
+      "name": "marginal (stress case)",
+      "members": [
+       "cluster2_profile_0",
+       "cluster2_profile_1",
+       "cluster2_profile_2"
+      ],
+      "mean_um": 38.0,
+      "std_um": 3.0,
+      "n_builds": null,
+      "placeholder": true,
+      "source": "PLACEHOLDER: STRESS CASE: the experiments' marginal cluster, mean +38 um and std 3 um (Cpk 1.33), the margin lost to offset (TODO(source): real data)"
+     }
+    ],
+    "process_priors_include_placeholder": true,
+    "scene": {
+     "label": "built-in factory cell (synthetic; STRESS CASE: marginal process +38 um / 3 um, Cpk 1.33)",
+     "kind": "factory_cell",
+     "scene_hash": "28bc5693447718b4c88eac13d4dec3a4f52fe10d0ff4cacb231a8b997f3d92a2",
+     "n_targets": 54,
+     "n_characteristics": 6,
+     "n_datum_targets": 20
+    },
+    "placement_assumed": false,
+    "reference_network": "synthetic: the built-in cell's placeholder reference nests",
+    "scene_notes": [
+     "synthetic scene: every dimension, tolerance, process statistic and the reference network are placeholders (docs/cell_experiment.md, 'Placeholders needing real data')"
+    ],
+    "orientation_convention": "each station is a levelled tracker (standing axis vertical) turned to face the centroid of the scene's targets; with the sensor-noise model the turn changes nothing, with the NPL geometric parameters it changes uncertainties by a few tenths of a percent",
+    "first_station": "station 1, the first listed, is the anchor the other stations are tied to",
+    "time_basis": "two readings of one published timing (Hughes et al. 2011: 5 stations, 126 readings, 55 minutes): proportional to the number of stations, or to the number of readings; neither is a measured time for this cell",
+    "git": {
+     "commit": "4af01d6c94b0d552fba86b1095c4ce9c4b816390",
+     "dirty": false
+    }
+   },
+   "schema_version": 1
+  },
+  {
+   "plan": {
+    "name": "TUR, 4 stations",
+    "author_role": "algorithm",
+    "source": "review.algorithm_counterparts (same_count): objective TUR, 4 stations, differential evolution maxiter 150 popsize 25 seed 0",
+    "created": "2026-11-30T00:42:05Z",
+    "frame": "cell",
+    "plan_hash": "28a8c16b5d789eedb6e734a7c064415da4aa0ebbd67552368a472edd73a69a8d",
+    "file_hash": "c620d7dbbb4f914c4e1e4dbf124cb195f2fc7880170661979337702b0c27458a",
+    "n_stations": 4
+   },
+   "context_id": "076258b771fae3f0ecb397c1aea842d35e03482bf36aac7cc0566fba8ed5bc22",
+   "stations": [
+    {
+     "index": 1,
+     "position_cell_m": [
+      4.165985623344943,
+      -4.25,
+      1.6907812346614237
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 28,
+     "n_targets_visible": 28,
+     "targets_listed": false,
+     "track": {
+      "s_m": 4.165985623344943,
+      "height_m": 1.6907812346614237
+     }
+    },
+    {
+     "index": 2,
+     "position_cell_m": [
+      11.574984946342004,
+      -4.25,
+      1.3609486483487987
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 23,
+     "n_targets_visible": 23,
+     "targets_listed": false,
+     "track": {
+      "s_m": 11.574984946342004,
+      "height_m": 1.3609486483487987
+     }
+    },
+    {
+     "index": 3,
+     "position_cell_m": [
+      14.055595809041616,
+      4.25,
+      2.323512624008061
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 29,
+     "n_targets_visible": 29,
+     "targets_listed": false,
+     "track": {
+      "s_m": 29.296172968715005,
+      "height_m": 2.323512624008061
+     }
+    },
+    {
+     "index": 4,
+     "position_cell_m": [
+      3.980463164188574,
+      4.25,
+      1.3627995054122566
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 23,
+     "n_targets_visible": 23,
+     "targets_listed": false,
+     "track": {
+      "s_m": 39.37130561356805,
+      "height_m": 1.3627995054122566
+     }
+    }
+   ],
+   "n_stations": 4,
+   "n_shots": 103,
+   "n_readings": 103,
+   "time_min": {
+    "per_station_model_min": 44.0,
+    "per_observation_model_min": 44.96031746031746
+   },
+   "feasible": true,
+   "findings": [],
+   "characteristics": [
+    {
+     "name": "cluster1_profile_0",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 3.028717215520242,
+     "tur": 8.254319641295979,
+     "pfa": 6.863943012395625e-10,
+     "pfr": 1.580683661724856e-08,
+     "risk_exact": 1.6493230918488122e-08,
+     "risk": 1.6612605370716716e-08,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster1_profile_1",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 2.580352457156712,
+     "tur": 9.688598908517902,
+     "pfa": 6.471865601484836e-10,
+     "pfr": 8.62726742603381e-09,
+     "risk_exact": 9.274453986182294e-09,
+     "risk": 9.356521782962429e-09,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster1_profile_2",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 3.0310584947077235,
+     "tur": 8.247943760785349,
+     "pfa": 6.865771817303866e-10,
+     "pfr": 1.5857590275319983e-08,
+     "risk_exact": 1.654416745705037e-08,
+     "risk": 1.6661063265456972e-08,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_0",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 3.032197278640185,
+     "tur": 8.244846130595917,
+     "pfa": 1.3127329820215477e-05,
+     "pfr": 0.002433325386343589,
+     "risk_exact": 0.0024464527161638045,
+     "risk": 0.0024479333259489096,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_1",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 2.5835667602868555,
+     "tur": 9.676544993644457,
+     "pfa": 1.2700485773563856e-05,
+     "pfr": 0.0011999226197514743,
+     "risk_exact": 0.001212623105525038,
+     "risk": 0.0012164866954521298,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_2",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 3.032197293132955,
+     "tur": 8.244846091188634,
+     "pfa": 1.3127329832190922e-05,
+     "pfr": 0.0024333254381718296,
+     "risk_exact": 0.0024464527680040206,
+     "risk": 0.002447933377546581,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    }
+   ],
+   "totals": {
+    "expected_wrong_decisions": 0.006112396029138039,
+    "expected_false_accepts": 3.895716558401337e-05,
+    "expected_false_rejects": 0.0060666137359612115,
+    "expected_wrong_decisions_exact": 0.006105570901545225,
+    "risk_model_vs_exact_relative_gap": 0.001117852483063757,
+    "escape_probability": 3.895665973378635e-05,
+    "n_characteristics": 6,
+    "n_measured": 6,
+    "n_unmeasured": 0,
+    "risk_from_unmeasured": 0.0,
+    "worst_tur": 8.244846091188634,
+    "largest_u_um": 3.032197293132955
+   },
+   "provenance": {
+    "tracker_model": "npl_residual",
+    "tracker_label": "sensor noise + NPL geometric parameters (Hughes 2011 residual), consider mode",
+    "tracker": {
+     "sigma_d_um": 1.2160000000000002,
+     "sigma_azimuth_arcsec": 0.485,
+     "sigma_elevation_arcsec": 0.694,
+     "systematic_floor_um": 0.0,
+     "geometric_parameters": "NPL 16-parameter model, consider mode (shared by every station of a tracker)",
+     "parameter_set_hash": "9cd55cc3ce8790257f1242ef60dd9292d42f14d871c104dd7e158126c447eb81",
+     "floor_excludes_geometric_parameters": false
+    },
+    "settings": {
+     "tracker_model": "npl_residual",
+     "systematic_floor_um": 0.0,
+     "decision_rule": "simple",
+     "n_builds": null,
+     "require_all_characteristics": false,
+     "elevation_limits": "none",
+     "de_maxiter": 150,
+     "de_popsize": 25,
+     "de_tol": 1e-08,
+     "seed": 0
+    },
+    "decision_rule": "simple acceptance (acceptance limits = tolerance limits)",
+    "uncertainty_reference": {
+     "datum_referenced": true,
+     "method": "deviation of each point from a rigid best fit of 20 datum targets (S-transformation; planning.cell.PartFrameScorer)"
+    },
+    "elevation_limits": "none",
+    "process_priors": [
+     {
+      "name": "high-capability",
+      "members": [
+       "cluster1_profile_0",
+       "cluster1_profile_1",
+       "cluster1_profile_2"
+      ],
+      "mean_um": 0.0,
+      "std_um": 8.333333333333334,
+      "n_builds": null,
+      "placeholder": true,
+      "source": "PLACEHOLDER: the built-in factory cell's synthetic process statistics (TODO(source): real data)"
+     },
+     {
+      "name": "marginal (stress case)",
+      "members": [
+       "cluster2_profile_0",
+       "cluster2_profile_1",
+       "cluster2_profile_2"
+      ],
+      "mean_um": 38.0,
+      "std_um": 3.0,
+      "n_builds": null,
+      "placeholder": true,
+      "source": "PLACEHOLDER: STRESS CASE: the experiments' marginal cluster, mean +38 um and std 3 um (Cpk 1.33), the margin lost to offset (TODO(source): real data)"
+     }
+    ],
+    "process_priors_include_placeholder": true,
+    "scene": {
+     "label": "built-in factory cell (synthetic; STRESS CASE: marginal process +38 um / 3 um, Cpk 1.33)",
+     "kind": "factory_cell",
+     "scene_hash": "28bc5693447718b4c88eac13d4dec3a4f52fe10d0ff4cacb231a8b997f3d92a2",
+     "n_targets": 54,
+     "n_characteristics": 6,
+     "n_datum_targets": 20
+    },
+    "placement_assumed": false,
+    "reference_network": "synthetic: the built-in cell's placeholder reference nests",
+    "scene_notes": [
+     "synthetic scene: every dimension, tolerance, process statistic and the reference network are placeholders (docs/cell_experiment.md, 'Placeholders needing real data')"
+    ],
+    "orientation_convention": "each station is a levelled tracker (standing axis vertical) turned to face the centroid of the scene's targets; with the sensor-noise model the turn changes nothing, with the NPL geometric parameters it changes uncertainties by a few tenths of a percent",
+    "first_station": "station 1, the first listed, is the anchor the other stations are tied to",
+    "time_basis": "two readings of one published timing (Hughes et al. 2011: 5 stations, 126 readings, 55 minutes): proportional to the number of stations, or to the number of readings; neither is a measured time for this cell",
+    "git": {
+     "commit": "4af01d6c94b0d552fba86b1095c4ce9c4b816390",
+     "dirty": false
+    }
+   },
+   "schema_version": 1
+  },
+  {
+   "plan": {
+    "name": "risk, 4 stations",
+    "author_role": "algorithm",
+    "source": "review.algorithm_counterparts (same_count): objective risk, 4 stations, differential evolution maxiter 150 popsize 25 seed 0",
+    "created": "2026-11-30T00:43:44Z",
+    "frame": "cell",
+    "plan_hash": "9a39f480bc99da4fffa4ca00a5dbfbb3a4e27813a408fc88f43bf6ef1d21b8d4",
+    "file_hash": "516ca427046cbcc26f71a1a5349d3e2f8a7c0946c7ce9fec00a9c49484b79beb",
+    "n_stations": 4
+   },
+   "context_id": "076258b771fae3f0ecb397c1aea842d35e03482bf36aac7cc0566fba8ed5bc22",
+   "stations": [
+    {
+     "index": 1,
+     "position_cell_m": [
+      9.878214807035675,
+      -4.25,
+      1.1574088461600969
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 24,
+     "n_targets_visible": 24,
+     "targets_listed": false,
+     "track": {
+      "s_m": 9.878214807035675,
+      "height_m": 1.1574088461600969
+     }
+    },
+    {
+     "index": 2,
+     "position_cell_m": [
+      15.878947378254969,
+      -4.158118746050757,
+      1.7033580030876356
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 32,
+     "n_targets_visible": 32,
+     "targets_listed": false,
+     "track": {
+      "s_m": 15.885336687607507,
+      "height_m": 1.7033580030876356
+     }
+    },
+    {
+     "index": 3,
+     "position_cell_m": [
+      16.5436313573287,
+      3.9597603756630977,
+      2.9990690858607074
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 38,
+     "n_targets_visible": 38,
+     "targets_listed": false,
+     "track": {
+      "s_m": 26.77200950697747,
+      "height_m": 2.9990690858607074
+     }
+    },
+    {
+     "index": 4,
+     "position_cell_m": [
+      7.681253500515314,
+      4.25,
+      1.6932667201683613
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 29,
+     "n_targets_visible": 29,
+     "targets_listed": false,
+     "track": {
+      "s_m": 35.67051527724131,
+      "height_m": 1.6932667201683613
+     }
+    }
+   ],
+   "n_stations": 4,
+   "n_shots": 123,
+   "n_readings": 123,
+   "time_min": {
+    "per_station_model_min": 44.0,
+    "per_observation_model_min": 53.69047619047619
+   },
+   "feasible": true,
+   "findings": [],
+   "characteristics": [
+    {
+     "name": "cluster1_profile_0",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 5.254814659364493,
+     "tur": 4.757541725177315,
+     "pfa": 7.988916057879728e-10,
+     "pfr": 3.8586095485863254e-07,
+     "risk_exact": 3.866598464644205e-07,
+     "risk": 3.902496936835498e-07,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster1_profile_1",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 4.823381069136443,
+     "tur": 5.183086229692379,
+     "pfa": 7.838738802501239e-10,
+     "pfr": 2.0588012526476817e-07,
+     "risk_exact": 2.066639991450183e-07,
+     "risk": 2.0883761649653732e-07,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster1_profile_2",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 4.834147033370887,
+     "tur": 5.1715431548566935,
+     "pfa": 7.842764295225837e-10,
+     "pfr": 2.0914224779785911e-07,
+     "risk_exact": 2.099265242273817e-07,
+     "risk": 2.1226353452568445e-07,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_0",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 2.456029201425083,
+     "tur": 10.179032067490906,
+     "pfa": 1.2554671180043417e-05,
+     "pfr": 0.0009646863987073729,
+     "risk_exact": 0.0009772410698874164,
+     "risk": 0.0009803245312990038,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_1",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 1.8264775380950913,
+     "tur": 13.687548561956875,
+     "pfa": 1.1596314992098428e-05,
+     "pfr": 0.0002969708344221089,
+     "risk_exact": 0.00030856714941420734,
+     "risk": 0.0003095311757509044,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_2",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 2.365261711157389,
+     "tur": 10.569654885152985,
+     "pfa": 1.2442782927656875e-05,
+     "pfr": 0.0008222315771702506,
+     "risk_exact": 0.0008346743600979074,
+     "risk": 0.0008349175429427994,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    }
+   ],
+   "totals": {
+    "expected_wrong_decisions": 0.0021255846008374135,
+    "expected_false_accepts": 3.659613614171428e-05,
+    "expected_false_rejects": 0.0020846896936276534,
+    "expected_wrong_decisions_exact": 0.002121285829769368,
+    "risk_model_vs_exact_relative_gap": 0.0020264930862772795,
+    "escape_probability": 3.659568996350595e-05,
+    "n_characteristics": 6,
+    "n_measured": 6,
+    "n_unmeasured": 0,
+    "risk_from_unmeasured": 0.0,
+    "worst_tur": 4.757541725177315,
+    "largest_u_um": 5.254814659364493
+   },
+   "provenance": {
+    "tracker_model": "npl_residual",
+    "tracker_label": "sensor noise + NPL geometric parameters (Hughes 2011 residual), consider mode",
+    "tracker": {
+     "sigma_d_um": 1.2160000000000002,
+     "sigma_azimuth_arcsec": 0.485,
+     "sigma_elevation_arcsec": 0.694,
+     "systematic_floor_um": 0.0,
+     "geometric_parameters": "NPL 16-parameter model, consider mode (shared by every station of a tracker)",
+     "parameter_set_hash": "9cd55cc3ce8790257f1242ef60dd9292d42f14d871c104dd7e158126c447eb81",
+     "floor_excludes_geometric_parameters": false
+    },
+    "settings": {
+     "tracker_model": "npl_residual",
+     "systematic_floor_um": 0.0,
+     "decision_rule": "simple",
+     "n_builds": null,
+     "require_all_characteristics": false,
+     "elevation_limits": "none",
+     "de_maxiter": 150,
+     "de_popsize": 25,
+     "de_tol": 1e-08,
+     "seed": 0
+    },
+    "decision_rule": "simple acceptance (acceptance limits = tolerance limits)",
+    "uncertainty_reference": {
+     "datum_referenced": true,
+     "method": "deviation of each point from a rigid best fit of 20 datum targets (S-transformation; planning.cell.PartFrameScorer)"
+    },
+    "elevation_limits": "none",
+    "process_priors": [
+     {
+      "name": "high-capability",
+      "members": [
+       "cluster1_profile_0",
+       "cluster1_profile_1",
+       "cluster1_profile_2"
+      ],
+      "mean_um": 0.0,
+      "std_um": 8.333333333333334,
+      "n_builds": null,
+      "placeholder": true,
+      "source": "PLACEHOLDER: the built-in factory cell's synthetic process statistics (TODO(source): real data)"
+     },
+     {
+      "name": "marginal (stress case)",
+      "members": [
+       "cluster2_profile_0",
+       "cluster2_profile_1",
+       "cluster2_profile_2"
+      ],
+      "mean_um": 38.0,
+      "std_um": 3.0,
+      "n_builds": null,
+      "placeholder": true,
+      "source": "PLACEHOLDER: STRESS CASE: the experiments' marginal cluster, mean +38 um and std 3 um (Cpk 1.33), the margin lost to offset (TODO(source): real data)"
+     }
+    ],
+    "process_priors_include_placeholder": true,
+    "scene": {
+     "label": "built-in factory cell (synthetic; STRESS CASE: marginal process +38 um / 3 um, Cpk 1.33)",
+     "kind": "factory_cell",
+     "scene_hash": "28bc5693447718b4c88eac13d4dec3a4f52fe10d0ff4cacb231a8b997f3d92a2",
+     "n_targets": 54,
+     "n_characteristics": 6,
+     "n_datum_targets": 20
+    },
+    "placement_assumed": false,
+    "reference_network": "synthetic: the built-in cell's placeholder reference nests",
+    "scene_notes": [
+     "synthetic scene: every dimension, tolerance, process statistic and the reference network are placeholders (docs/cell_experiment.md, 'Placeholders needing real data')"
+    ],
+    "orientation_convention": "each station is a levelled tracker (standing axis vertical) turned to face the centroid of the scene's targets; with the sensor-noise model the turn changes nothing, with the NPL geometric parameters it changes uncertainties by a few tenths of a percent",
+    "first_station": "station 1, the first listed, is the anchor the other stations are tied to",
+    "time_basis": "two readings of one published timing (Hughes et al. 2011: 5 stations, 126 readings, 55 minutes): proportional to the number of stations, or to the number of readings; neither is a measured time for this cell",
+    "git": {
+     "commit": "4af01d6c94b0d552fba86b1095c4ce9c4b816390",
+     "dirty": false
+    }
+   },
+   "schema_version": 1
+  },
+  {
+   "plan": {
+    "name": "risk, 2 stations (iso-risk)",
+    "author_role": "algorithm",
+    "source": "review.algorithm_counterparts (iso_risk): objective risk, 2 stations, differential evolution maxiter 150 popsize 25 seed 0",
+    "created": "2026-11-30T00:44:19Z",
+    "frame": "cell",
+    "plan_hash": "c33ccb7e0c8d885a1fd67831ff494ef84a305e335ccfc11e91751d3b361dce4c",
+    "file_hash": "04527bf0318e066c29633d8e56d50f9bee4e385f6429224e6f5df75e1aa30038",
+    "n_stations": 2
+   },
+   "context_id": "076258b771fae3f0ecb397c1aea842d35e03482bf36aac7cc0566fba8ed5bc22",
+   "stations": [
+    {
+     "index": 1,
+     "position_cell_m": [
+      11.01436057037633,
+      -4.25,
+      1.6903225811837073
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 28,
+     "n_targets_visible": 28,
+     "targets_listed": false,
+     "track": {
+      "s_m": 11.01436057037633,
+      "height_m": 1.6903225811837073
+     }
+    },
+    {
+     "index": 2,
+     "position_cell_m": [
+      8.776708392240135,
+      4.25,
+      1.690322598399785
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 29,
+     "n_targets_visible": 29,
+     "targets_listed": false,
+     "track": {
+      "s_m": 34.57506038551649,
+      "height_m": 1.690322598399785
+     }
+    }
+   ],
+   "n_stations": 2,
+   "n_shots": 57,
+   "n_readings": 57,
+   "time_min": {
+    "per_station_model_min": 22.0,
+    "per_observation_model_min": 24.88095238095238
+   },
+   "feasible": true,
+   "findings": [],
+   "characteristics": [
+    {
+     "name": "cluster1_profile_0",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 14.764806020932271,
+     "tur": 1.6932156077470408,
+     "pfa": 9.166917403164037e-10,
+     "pfr": 0.0031867323911986896,
+     "risk_exact": 0.00318673330789043,
+     "risk": 0.003142081550185293,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster1_profile_1",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 13.674454899576245,
+     "tur": 1.828226440000524,
+     "pfa": 9.112088234250752e-10,
+     "pfr": 0.0017941500351075623,
+     "risk_exact": 0.0017941509463163857,
+     "risk": 0.0017765058250791767,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster1_profile_2",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 12.807195668910996,
+     "tur": 1.9520276449501428,
+     "pfa": 9.06198758562574e-10,
+     "pfr": 0.0010666894753996947,
+     "risk_exact": 0.0010666903815984533,
+     "risk": 0.0010540553252492487,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_0",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 4.6623888260332835,
+     "tur": 5.362058149334954,
+     "pfa": 1.4034074293519404e-05,
+     "pfr": 0.015197887989366667,
+     "risk_exact": 0.015211922063660186,
+     "risk": 0.015197018978845903,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_1",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 4.026130897848929,
+     "tur": 6.209435469014915,
+     "pfa": 1.3761505700463353e-05,
+     "pfr": 0.008406371603544946,
+     "risk_exact": 0.00842013310924541,
+     "risk": 0.008407178223347727,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_2",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 4.4172999502803805,
+     "tur": 5.659565861814109,
+     "pfa": 1.3937851882623144e-05,
+     "pfr": 0.012292325393443217,
+     "risk_exact": 0.01230626324532584,
+     "risk": 0.012240170726098103,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    }
+   ],
+   "totals": {
+    "expected_wrong_decisions": 0.041817010628805454,
+    "expected_false_accepts": 4.173616597592821e-05,
+    "expected_false_rejects": 0.041944156888060774,
+    "expected_wrong_decisions_exact": 0.0419858930540367,
+    "risk_model_vs_exact_relative_gap": 0.0040223611538735896,
+    "escape_probability": 4.173558532384543e-05,
+    "n_characteristics": 6,
+    "n_measured": 6,
+    "n_unmeasured": 0,
+    "risk_from_unmeasured": 0.0,
+    "worst_tur": 1.6932156077470408,
+    "largest_u_um": 14.764806020932271
+   },
+   "provenance": {
+    "tracker_model": "npl_residual",
+    "tracker_label": "sensor noise + NPL geometric parameters (Hughes 2011 residual), consider mode",
+    "tracker": {
+     "sigma_d_um": 1.2160000000000002,
+     "sigma_azimuth_arcsec": 0.485,
+     "sigma_elevation_arcsec": 0.694,
+     "systematic_floor_um": 0.0,
+     "geometric_parameters": "NPL 16-parameter model, consider mode (shared by every station of a tracker)",
+     "parameter_set_hash": "9cd55cc3ce8790257f1242ef60dd9292d42f14d871c104dd7e158126c447eb81",
+     "floor_excludes_geometric_parameters": false
+    },
+    "settings": {
+     "tracker_model": "npl_residual",
+     "systematic_floor_um": 0.0,
+     "decision_rule": "simple",
+     "n_builds": null,
+     "require_all_characteristics": false,
+     "elevation_limits": "none",
+     "de_maxiter": 150,
+     "de_popsize": 25,
+     "de_tol": 1e-08,
+     "seed": 0
+    },
+    "decision_rule": "simple acceptance (acceptance limits = tolerance limits)",
+    "uncertainty_reference": {
+     "datum_referenced": true,
+     "method": "deviation of each point from a rigid best fit of 20 datum targets (S-transformation; planning.cell.PartFrameScorer)"
+    },
+    "elevation_limits": "none",
+    "process_priors": [
+     {
+      "name": "high-capability",
+      "members": [
+       "cluster1_profile_0",
+       "cluster1_profile_1",
+       "cluster1_profile_2"
+      ],
+      "mean_um": 0.0,
+      "std_um": 8.333333333333334,
+      "n_builds": null,
+      "placeholder": true,
+      "source": "PLACEHOLDER: the built-in factory cell's synthetic process statistics (TODO(source): real data)"
+     },
+     {
+      "name": "marginal (stress case)",
+      "members": [
+       "cluster2_profile_0",
+       "cluster2_profile_1",
+       "cluster2_profile_2"
+      ],
+      "mean_um": 38.0,
+      "std_um": 3.0,
+      "n_builds": null,
+      "placeholder": true,
+      "source": "PLACEHOLDER: STRESS CASE: the experiments' marginal cluster, mean +38 um and std 3 um (Cpk 1.33), the margin lost to offset (TODO(source): real data)"
+     }
+    ],
+    "process_priors_include_placeholder": true,
+    "scene": {
+     "label": "built-in factory cell (synthetic; STRESS CASE: marginal process +38 um / 3 um, Cpk 1.33)",
+     "kind": "factory_cell",
+     "scene_hash": "28bc5693447718b4c88eac13d4dec3a4f52fe10d0ff4cacb231a8b997f3d92a2",
+     "n_targets": 54,
+     "n_characteristics": 6,
+     "n_datum_targets": 20
+    },
+    "placement_assumed": false,
+    "reference_network": "synthetic: the built-in cell's placeholder reference nests",
+    "scene_notes": [
+     "synthetic scene: every dimension, tolerance, process statistic and the reference network are placeholders (docs/cell_experiment.md, 'Placeholders needing real data')"
+    ],
+    "orientation_convention": "each station is a levelled tracker (standing axis vertical) turned to face the centroid of the scene's targets; with the sensor-noise model the turn changes nothing, with the NPL geometric parameters it changes uncertainties by a few tenths of a percent",
+    "first_station": "station 1, the first listed, is the anchor the other stations are tied to",
+    "time_basis": "two readings of one published timing (Hughes et al. 2011: 5 stations, 126 readings, 55 minutes): proportional to the number of stations, or to the number of readings; neither is a measured time for this cell",
+    "git": {
+     "commit": "4af01d6c94b0d552fba86b1095c4ce9c4b816390",
+     "dirty": false
+    }
+   },
+   "schema_version": 1
+  },
+  {
+   "plan": {
+    "name": "risk, 3 stations",
+    "author_role": "algorithm",
+    "source": "review.algorithm_counterparts (one_fewer): objective risk, 3 stations, differential evolution maxiter 150 popsize 25 seed 0",
+    "created": "2026-11-30T00:45:32Z",
+    "frame": "cell",
+    "plan_hash": "7cb10ee973d190dc0f055348bfc3d8b7f90729f37b2ccb1a6e09b7d7eb8328f8",
+    "file_hash": "c93552ad639e5fa1cd74cccb7afcdf3e5ad39e108744ea24b36fa8a897fbfdbd",
+    "n_stations": 3
+   },
+   "context_id": "076258b771fae3f0ecb397c1aea842d35e03482bf36aac7cc0566fba8ed5bc22",
+   "stations": [
+    {
+     "index": 1,
+     "position_cell_m": [
+      9.311217529537345,
+      -4.25,
+      1.690323461534473
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 30,
+     "n_targets_visible": 30,
+     "targets_listed": false,
+     "track": {
+      "s_m": 9.311217529537345,
+      "height_m": 1.690323461534473
+     }
+    },
+    {
+     "index": 2,
+     "position_cell_m": [
+      15.877883892715925,
+      -4.158343404639633,
+      0.8000089863396112
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 27,
+     "n_targets_visible": 27,
+     "targets_listed": false,
+     "track": {
+      "s_m": 15.884249731775952,
+      "height_m": 0.8000089863396112
+     }
+    },
+    {
+     "index": 3,
+     "position_cell_m": [
+      7.396641709910821,
+      4.25,
+      1.6903323874690028
+     ],
+     "position_file_m": null,
+     "instrument_id": 0,
+     "faces": [
+      "front"
+     ],
+     "n_targets_measured": 29,
+     "n_targets_visible": 29,
+     "targets_listed": false,
+     "track": {
+      "s_m": 35.9551270678458,
+      "height_m": 1.6903323874690028
+     }
+    }
+   ],
+   "n_stations": 3,
+   "n_shots": 86,
+   "n_readings": 86,
+   "time_min": {
+    "per_station_model_min": 33.0,
+    "per_observation_model_min": 37.53968253968254
+   },
+   "feasible": true,
+   "findings": [],
+   "characteristics": [
+    {
+     "name": "cluster1_profile_0",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 10.46107689797814,
+     "tur": 2.3898113209388474,
+     "pfa": 8.886315278664146e-10,
+     "pfr": 0.00018516187928373587,
+     "risk_exact": 0.00018516276791526374,
+     "risk": 0.00018443580578502097,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster1_profile_1",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 9.507509352758039,
+     "tur": 2.6295004372252064,
+     "pfa": 8.791219418526516e-10,
+     "pfr": 7.657842339674502e-05,
+     "risk_exact": 7.657930251868687e-05,
+     "risk": 7.636747055092914e-05,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster1_profile_2",
+     "kind": "ProfileTolerance",
+     "cluster": "high-capability",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 8.775094837705197,
+     "tur": 2.8489720581228304,
+     "pfa": 8.704882286438154e-10,
+     "pfr": 3.600586057600974e-05,
+     "risk_exact": 3.600673106423838e-05,
+     "risk": 3.597107197131456e-05,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_0",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 3.170084458445585,
+     "tur": 7.886225218194491,
+     "pfa": 1.3236813535586956e-05,
+     "pfr": 0.0029666589720258635,
+     "risk_exact": 0.0029798957855614503,
+     "risk": 0.002978497136593612,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_1",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 2.632515859934526,
+     "tur": 9.49661894938091,
+     "pfa": 1.2753209131051857e-05,
+     "pfr": 0.0013021440214639598,
+     "risk_exact": 0.0013148972305950116,
+     "risk": 0.0013178326891236027,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    },
+    {
+     "name": "cluster2_profile_2",
+     "kind": "ProfileTolerance",
+     "cluster": "marginal (stress case)",
+     "measured": true,
+     "decision": "measured",
+     "tolerance_half_um": 50.0,
+     "u_um": 3.0092895222370895,
+     "tur": 8.307608761225186,
+     "pfa": 1.3108272437657637e-05,
+     "pfr": 0.0023524760204278175,
+     "risk_exact": 0.002365584292865475,
+     "risk": 0.002367420483104732,
+     "acceptance_um": [
+      -50.0,
+      50.0
+     ],
+     "acceptance_note": "acceptance limits = tolerance limits"
+    }
+   ],
+   "totals": {
+    "expected_wrong_decisions": 0.006960524657129211,
+    "expected_false_accepts": 3.910093334599481e-05,
+    "expected_false_rejects": 0.006919025177174131,
+    "expected_wrong_decisions_exact": 0.006958126110520126,
+    "risk_model_vs_exact_relative_gap": 0.0003447115747814131,
+    "escape_probability": 3.9100423748906896e-05,
+    "n_characteristics": 6,
+    "n_measured": 6,
+    "n_unmeasured": 0,
+    "risk_from_unmeasured": 0.0,
+    "worst_tur": 2.3898113209388474,
+    "largest_u_um": 10.46107689797814
+   },
+   "provenance": {
+    "tracker_model": "npl_residual",
+    "tracker_label": "sensor noise + NPL geometric parameters (Hughes 2011 residual), consider mode",
+    "tracker": {
+     "sigma_d_um": 1.2160000000000002,
+     "sigma_azimuth_arcsec": 0.485,
+     "sigma_elevation_arcsec": 0.694,
+     "systematic_floor_um": 0.0,
+     "geometric_parameters": "NPL 16-parameter model, consider mode (shared by every station of a tracker)",
+     "parameter_set_hash": "9cd55cc3ce8790257f1242ef60dd9292d42f14d871c104dd7e158126c447eb81",
+     "floor_excludes_geometric_parameters": false
+    },
+    "settings": {
+     "tracker_model": "npl_residual",
+     "systematic_floor_um": 0.0,
+     "decision_rule": "simple",
+     "n_builds": null,
+     "require_all_characteristics": false,
+     "elevation_limits": "none",
+     "de_maxiter": 150,
+     "de_popsize": 25,
+     "de_tol": 1e-08,
+     "seed": 0
+    },
+    "decision_rule": "simple acceptance (acceptance limits = tolerance limits)",
+    "uncertainty_reference": {
+     "datum_referenced": true,
+     "method": "deviation of each point from a rigid best fit of 20 datum targets (S-transformation; planning.cell.PartFrameScorer)"
+    },
+    "elevation_limits": "none",
+    "process_priors": [
+     {
+      "name": "high-capability",
+      "members": [
+       "cluster1_profile_0",
+       "cluster1_profile_1",
+       "cluster1_profile_2"
+      ],
+      "mean_um": 0.0,
+      "std_um": 8.333333333333334,
+      "n_builds": null,
+      "placeholder": true,
+      "source": "PLACEHOLDER: the built-in factory cell's synthetic process statistics (TODO(source): real data)"
+     },
+     {
+      "name": "marginal (stress case)",
+      "members": [
+       "cluster2_profile_0",
+       "cluster2_profile_1",
+       "cluster2_profile_2"
+      ],
+      "mean_um": 38.0,
+      "std_um": 3.0,
+      "n_builds": null,
+      "placeholder": true,
+      "source": "PLACEHOLDER: STRESS CASE: the experiments' marginal cluster, mean +38 um and std 3 um (Cpk 1.33), the margin lost to offset (TODO(source): real data)"
+     }
+    ],
+    "process_priors_include_placeholder": true,
+    "scene": {
+     "label": "built-in factory cell (synthetic; STRESS CASE: marginal process +38 um / 3 um, Cpk 1.33)",
+     "kind": "factory_cell",
+     "scene_hash": "28bc5693447718b4c88eac13d4dec3a4f52fe10d0ff4cacb231a8b997f3d92a2",
+     "n_targets": 54,
+     "n_characteristics": 6,
+     "n_datum_targets": 20
+    },
+    "placement_assumed": false,
+    "reference_network": "synthetic: the built-in cell's placeholder reference nests",
+    "scene_notes": [
+     "synthetic scene: every dimension, tolerance, process statistic and the reference network are placeholders (docs/cell_experiment.md, 'Placeholders needing real data')"
+    ],
+    "orientation_convention": "each station is a levelled tracker (standing axis vertical) turned to face the centroid of the scene's targets; with the sensor-noise model the turn changes nothing, with the NPL geometric parameters it changes uncertainties by a few tenths of a percent",
+    "first_station": "station 1, the first listed, is the anchor the other stations are tied to",
+    "time_basis": "two readings of one published timing (Hughes et al. 2011: 5 stations, 126 readings, 55 minutes): proportional to the number of stations, or to the number of readings; neither is a measured time for this cell",
+    "git": {
+     "commit": "4af01d6c94b0d552fba86b1095c4ce9c4b816390",
+     "dirty": false
+    }
+   },
+   "schema_version": 1
+  }
+ ],
+ "counterparts": [
+  {
+   "plan_hash": "f87241b9f62414f20712f7e4f7e9bd4b08e899df4dc562b8a4050afcca60050d",
+   "kind": "same_count",
+   "objective": "A0",
+   "n_stations": 4,
+   "plan_file": {
+    "schema_version": 1,
+    "name": "A0, 4 stations",
+    "author_role": "algorithm",
+    "source": "review.algorithm_counterparts (same_count): objective A0, 4 stations, differential evolution maxiter 150 popsize 25 seed 0",
+    "created": "2026-11-30T00:38:39Z",
+    "frame": "cell",
+    "units": "m",
+    "stations": [
+     {
+      "position_m": [
+       10.258159942555519,
+       -4.25,
+       2.9995858397588915
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 10.258159942555519,
+       "height_m": 2.9995858397588915
+      }
+     },
+     {
+      "position_m": [
+       10.310665064618135,
+       -4.25,
+       0.8000273258721755
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 10.310665064618135,
+       "height_m": 0.8000273258721755
+      }
+     },
+     {
+      "position_m": [
+       4.746035102666308,
+       4.25,
+       2.459466658973331
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 38.60573367509031,
+       "height_m": 2.459466658973331
+      }
+     },
+     {
+      "position_m": [
+       4.701053216807562,
+       4.25,
+       0.8000915286783514
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 38.65071556094906,
+       "height_m": 0.8000915286783514
+      }
+     }
+    ]
+   }
+  },
+  {
+   "plan_hash": "be9aaa9a359463698b0438aea9fbb350d78fd3490c21a021010f0c8445a8522a",
+   "kind": "same_count",
+   "objective": "A1",
+   "n_stations": 4,
+   "plan_file": {
+    "schema_version": 1,
+    "name": "A1, 4 stations",
+    "author_role": "algorithm",
+    "source": "review.algorithm_counterparts (same_count): objective A1, 4 stations, differential evolution maxiter 150 popsize 25 seed 0",
+    "created": "2026-11-30T00:40:23Z",
+    "frame": "cell",
+    "units": "m",
+    "stations": [
+     {
+      "position_m": [
+       2.4243643193114224,
+       -4.25,
+       2.9722348192734147
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 2.4243643193114224,
+       "height_m": 2.9722348192734147
+      }
+     },
+     {
+      "position_m": [
+       10.211501693121107,
+       -4.25,
+       1.6904478064255146
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 10.211501693121107,
+       "height_m": 1.6904478064255146
+      }
+     },
+     {
+      "position_m": [
+       9.57429138738787,
+       4.25,
+       1.690584846659064
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 33.77747739036875,
+       "height_m": 1.690584846659064
+      }
+     },
+     {
+      "position_m": [
+       -0.874497652934619,
+       4.159056846811768,
+       0.9495856484753159
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 44.23255792862019,
+       "height_m": 0.9495856484753159
+      }
+     }
+    ]
+   }
+  },
+  {
+   "plan_hash": "28a8c16b5d789eedb6e734a7c064415da4aa0ebbd67552368a472edd73a69a8d",
+   "kind": "same_count",
+   "objective": "TUR",
+   "n_stations": 4,
+   "plan_file": {
+    "schema_version": 1,
+    "name": "TUR, 4 stations",
+    "author_role": "algorithm",
+    "source": "review.algorithm_counterparts (same_count): objective TUR, 4 stations, differential evolution maxiter 150 popsize 25 seed 0",
+    "created": "2026-11-30T00:42:05Z",
+    "frame": "cell",
+    "units": "m",
+    "stations": [
+     {
+      "position_m": [
+       4.165985623344943,
+       -4.25,
+       1.6907812346614237
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 4.165985623344943,
+       "height_m": 1.6907812346614237
+      }
+     },
+     {
+      "position_m": [
+       11.574984946342004,
+       -4.25,
+       1.3609486483487987
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 11.574984946342004,
+       "height_m": 1.3609486483487987
+      }
+     },
+     {
+      "position_m": [
+       14.055595809041616,
+       4.25,
+       2.323512624008061
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 29.296172968715005,
+       "height_m": 2.323512624008061
+      }
+     },
+     {
+      "position_m": [
+       3.980463164188574,
+       4.25,
+       1.3627995054122566
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 39.37130561356805,
+       "height_m": 1.3627995054122566
+      }
+     }
+    ]
+   }
+  },
+  {
+   "plan_hash": "9a39f480bc99da4fffa4ca00a5dbfbb3a4e27813a408fc88f43bf6ef1d21b8d4",
+   "kind": "same_count",
+   "objective": "risk",
+   "n_stations": 4,
+   "plan_file": {
+    "schema_version": 1,
+    "name": "risk, 4 stations",
+    "author_role": "algorithm",
+    "source": "review.algorithm_counterparts (same_count): objective risk, 4 stations, differential evolution maxiter 150 popsize 25 seed 0",
+    "created": "2026-11-30T00:43:44Z",
+    "frame": "cell",
+    "units": "m",
+    "stations": [
+     {
+      "position_m": [
+       9.878214807035675,
+       -4.25,
+       1.1574088461600969
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 9.878214807035675,
+       "height_m": 1.1574088461600969
+      }
+     },
+     {
+      "position_m": [
+       15.878947378254969,
+       -4.158118746050757,
+       1.7033580030876356
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 15.885336687607507,
+       "height_m": 1.7033580030876356
+      }
+     },
+     {
+      "position_m": [
+       16.5436313573287,
+       3.9597603756630977,
+       2.9990690858607074
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 26.77200950697747,
+       "height_m": 2.9990690858607074
+      }
+     },
+     {
+      "position_m": [
+       7.681253500515314,
+       4.25,
+       1.6932667201683613
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 35.67051527724131,
+       "height_m": 1.6932667201683613
+      }
+     }
+    ]
+   }
+  },
+  {
+   "plan_hash": "c33ccb7e0c8d885a1fd67831ff494ef84a305e335ccfc11e91751d3b361dce4c",
+   "kind": "iso_risk",
+   "objective": "risk",
+   "n_stations": 2,
+   "plan_file": {
+    "schema_version": 1,
+    "name": "risk, 2 stations (iso-risk)",
+    "author_role": "algorithm",
+    "source": "review.algorithm_counterparts (iso_risk): objective risk, 2 stations, differential evolution maxiter 150 popsize 25 seed 0",
+    "created": "2026-11-30T00:44:19Z",
+    "frame": "cell",
+    "units": "m",
+    "stations": [
+     {
+      "position_m": [
+       11.01436057037633,
+       -4.25,
+       1.6903225811837073
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 11.01436057037633,
+       "height_m": 1.6903225811837073
+      }
+     },
+     {
+      "position_m": [
+       8.776708392240135,
+       4.25,
+       1.690322598399785
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 34.57506038551649,
+       "height_m": 1.690322598399785
+      }
+     }
+    ]
+   }
+  },
+  {
+   "plan_hash": "7cb10ee973d190dc0f055348bfc3d8b7f90729f37b2ccb1a6e09b7d7eb8328f8",
+   "kind": "one_fewer",
+   "objective": "risk",
+   "n_stations": 3,
+   "plan_file": {
+    "schema_version": 1,
+    "name": "risk, 3 stations",
+    "author_role": "algorithm",
+    "source": "review.algorithm_counterparts (one_fewer): objective risk, 3 stations, differential evolution maxiter 150 popsize 25 seed 0",
+    "created": "2026-11-30T00:45:32Z",
+    "frame": "cell",
+    "units": "m",
+    "stations": [
+     {
+      "position_m": [
+       9.311217529537345,
+       -4.25,
+       1.690323461534473
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 9.311217529537345,
+       "height_m": 1.690323461534473
+      }
+     },
+     {
+      "position_m": [
+       15.877883892715925,
+       -4.158343404639633,
+       0.8000089863396112
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 15.884249731775952,
+       "height_m": 0.8000089863396112
+      }
+     },
+     {
+      "position_m": [
+       7.396641709910821,
+       4.25,
+       1.6903323874690028
+      ],
+      "instrument_id": 0,
+      "faces": [
+       "front"
+      ],
+      "track": {
+       "s_m": 35.9551270678458,
+       "height_m": 1.6903323874690028
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "counterparts_not_found": [],
+ "search": {
+  "optimiser": "differential evolution over (arc length, height) per station",
+  "de": {
+   "maxiter": 150,
+   "popsize": 25,
+   "tol": 1e-08,
+   "workers": 1
+  },
+  "seed": 0,
+  "search_scorer_requires_all_characteristics": true
+ }
+}
