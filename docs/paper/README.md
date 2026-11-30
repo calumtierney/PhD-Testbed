@@ -8,13 +8,17 @@ Part B: Journal of Engineering Manufacture, special issue "Digital Twin and Edge
 Industrial Process Optimization" (topic: Human-Machine Collaborative Twins for Intelligent Manufacturing
 Decision-Making; submissions 1 January to 31 August 2027). Editable document:
 https://claude.ai/artifact/FtGdLkHDq259vprXthPuDu (export to Word, PDF or Markdown from there).
-`tierney_maropoulos_partb_draft.docx` is a Word export of it (30 Nov 2026): equations converted to native
-Word equations with pandoc, the document app's header and chart provenance captions removed.
+The submission files, checked against the Part B guidelines (30 Nov 2026), are built from the document's
+Word export by `python docs/paper/make_submission_docx.py <export>`:
+`tierney_maropoulos_partb_manuscript.docx` (no author names; equations as native Word equations; the
+document app's header and chart provenance captions removed) and `tierney_maropoulos_partb_title_page.docx`
+(authors, affiliation, corresponding author, counts, declarations; not sent to reviewers). Rebuild both
+after any edit to the document. Main text 6,526 words (7,545 with tables and captions), 4 figures, 6 tables.
 
 It **replaces** the earlier draft below (same chain, same cell), retargeted and rerun under the current
 planning defaults; the two must not both be submitted. The industrial partners are anonymised and every
-industrial comparison (Section 8, steps V1-V6) is a placeholder. The journal's author guidelines have not
-yet been checked against the draft.
+industrial comparison (Section 8, steps V1-V6) is a placeholder. Checked against the journal's author guidelines on 30 Nov 2026 (word and
+illustration limits, abstract length, Statements and Declarations, separate title page).
 
 Every number comes from these files, all from the NPL tracker model in consider mode
 (`--tracker npl_residual`):
