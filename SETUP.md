@@ -146,6 +146,8 @@ python -m viz.qt
 
 **Tests** (no window opens; they run offscreen): `pytest tests/test_qt_window.py tests/test_review_session.py`.
 
+**In Qt Creator** (to run, debug or edit it there): `docs/qt_creator.md`. Qt Design Studio cannot open this window (it is built in Python code with Qt Widgets, not QML); that file says what Design Studio can do instead.
+
 ### Run the tests
 
 Either:
