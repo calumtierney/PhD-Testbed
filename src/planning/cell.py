@@ -40,7 +40,7 @@ characteristics, and provides a fast scorer for layouts in it:
     stations, 126 observations, 55 minutes), read two ways.
 """
 from dataclasses import dataclass, replace
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 
@@ -55,6 +55,7 @@ from planning.experiment import long_part_track, long_part_two_cluster_scenario
 from planning.objectives import MIN_TARGETS_PER_NON_ANCHOR_STATION, PlanningScenario, risk_derived_weights
 from planning.search import INFEASIBLE_PENALTY, TrackStationCost, run_station_search
 from risk.decision import ProcessKnowledge, best_rule_risk, decision_risk, unmeasured_risk
+from risk.decision_2d import Process2D
 
 # -- the reference network: every number a placeholder, TODO(source): the real cell ------
 CELL_ERS_SIDE_Y_M = 6.5                       # pillars 2.25 m behind each row of the track
@@ -157,6 +158,9 @@ class LayoutScore:
     trace_m2: np.ndarray
     n_shots: int
     n_stations: int
+    # The smaller standard deviation across a round zone (NaN for any other characteristic). `u_m` of such a
+    # characteristic is the larger one. Filled only by `PartFrameScorer`; None elsewhere.
+    u_minor_m: Optional[np.ndarray] = None
 
 
 @dataclass(frozen=True)
@@ -372,7 +376,7 @@ class PartFrameScorer:
             return LayoutScore(False, 1.0, nan, nan, n_shots, len(station_poses))
         points = s.target_points_m[subset]
         datum_places = [place[i] for i in datum]
-        u, trace = nan.copy(), nan.copy()
+        u, trace, u_minor = nan.copy(), nan.copy(), nan.copy()
         sys2 = s.tracker.systematic_std_m ** 2
         for k, c in enumerate(s.characteristics):
             t = c.target_indices[0]
@@ -384,9 +388,12 @@ class PartFrameScorer:
             cov = functional @ joint @ functional.T
             directions = c.tolerance.constraint_directions()
             projected = directions @ cov @ directions.T
-            u[k] = np.sqrt(max(float(np.linalg.eigvalsh(projected).max()), 0.0) + sys2)
+            eigenvalues = np.linalg.eigvalsh(projected)
+            u[k] = np.sqrt(max(float(eigenvalues.max()), 0.0) + sys2)
+            if len(directions) == 2:  # a round zone across an axis: both standard deviations decide the risk
+                u_minor[k] = np.sqrt(max(float(eigenvalues.min()), 0.0) + sys2)
             trace[k] = float(np.trace(cov)) + 3.0 * sys2
-        return LayoutScore(True, 0.0, u, trace, n_shots, len(station_poses))
+        return LayoutScore(True, 0.0, u, trace, n_shots, len(station_poses), u_minor)
 
 
 # -- risk as a function of uncertainty ------------------------------------------------------
@@ -425,6 +432,76 @@ def build_risk_curve(prior: ProcessKnowledge, tolerance_lower_m: float, toleranc
     return RiskCurve(np.log(grid), np.log(np.array(risks)), unmeasured_risk(prior, tolerance_lower_m, tolerance_upper_m))
 
 
+@dataclass(frozen=True)
+class RiskSurface:
+    """`RiskCurve`'s two-dimensional twin, for a round position zone: total risk (PFA + PFR) against the tracker's
+    *two* standard deviations across the hole's axis. Tabulated on (log of the larger sigma) x (the ratio smaller /
+    larger), read by bilinear interpolation of the log risk. Orientation is not an axis: it is folded into the
+    table (`risk.decision_2d.Process2D`: the worse of the two extreme bias orientations).
+
+    A ratio below the table's smallest is read at the smallest (a more elongated ellipse than tabulated is priced
+    as the most elongated one: never cheaper). `u_minor_m=None` is read as a circular error of the larger sigma, the
+    most pessimistic ratio, and is what a score that lacks the second sigma gets."""
+
+    log_u_major_m: np.ndarray
+    ratio: np.ndarray            # ascending, last = 1
+    log_risk: np.ndarray         # (len(log_u_major_m), len(ratio))
+    unmeasured: float
+
+    def __call__(self, u_major_m: float, u_minor_m: Optional[float] = None) -> float:
+        if not np.isfinite(u_major_m):
+            return self.unmeasured
+        q = 1.0 if u_minor_m is None or not np.isfinite(u_minor_m) else float(np.clip(u_minor_m / u_major_m, self.ratio[0], 1.0))
+        x = float(np.clip(np.log(u_major_m), self.log_u_major_m[0], self.log_u_major_m[-1]))
+        i = int(np.clip(np.searchsorted(self.log_u_major_m, x) - 1, 0, len(self.log_u_major_m) - 2))
+        j = int(np.clip(np.searchsorted(self.ratio, q) - 1, 0, len(self.ratio) - 2))
+        fx = (x - self.log_u_major_m[i]) / (self.log_u_major_m[i + 1] - self.log_u_major_m[i])
+        fq = (q - self.ratio[j]) / (self.ratio[j + 1] - self.ratio[j])
+        t = self.log_risk
+        value = ((1 - fx) * (1 - fq) * t[i, j] + fx * (1 - fq) * t[i + 1, j] + (1 - fx) * fq * t[i, j + 1] + fx * fq * t[i + 1, j + 1])
+        return float(np.exp(value))
+
+
+def _surface_row(args) -> List[float]:
+    """One row of a risk surface (one larger sigma, every ratio): module level so a process pool can pickle it."""
+    process, zone_radius_m, u, ratios = args
+    out = []
+    for q in ratios:
+        r = process.risk(zone_radius_m, np.diag([u * u, (q * u) ** 2]), fast=True)
+        out.append(float(np.log(max(r.pfa + r.pfr, 1e-300))))
+    return out
+
+
+_SURFACE_CACHE: Dict[tuple, "RiskSurface"] = {}  # a surface depends only on these arguments, and costs minutes
+
+
+def build_risk_surface(process: Process2D, zone_radius_m: float, n_u: int = 16, n_ratio: int = 5, ratio_min: float = 0.1,
+                       u_min_m: float = 0.5e-6, u_max_m: float = 1e-3, workers: int = 1) -> RiskSurface:
+    """Tabulate `process.risk` (simple acceptance at the zone radius) over the larger sigma and the sigma ratio.
+    The larger sigma runs from `u_min_m` (0.5 um, below any tracker's reach over a hole-sized zone) to `u_max_m`;
+    `risk.decision_2d` is valid at every ratio of sigma to zone. Read back by interpolation, the table is typically within 4-7 %
+    of a direct evaluation at the default grid, up to about 10 % between nodes (a test measures it). About one to five minutes for a process from few builds on one
+    core (a Student-t is a 12-point mixture; a biased one is evaluated at two orientations), a few seconds for a
+    known, unbiased one. The result is remembered for the life of the process (same process, radius and grid), so a
+    second request is instant. `workers` > 1 spreads the rows over a process pool (not used by default: a pool inside
+    a GUI or Streamlit session wants the caller's say-so)."""
+    cache_key = (process, float(zone_radius_m), n_u, n_ratio, ratio_min, u_min_m, u_max_m)
+    if cache_key in _SURFACE_CACHE:
+        return _SURFACE_CACHE[cache_key]
+    grid = np.geomspace(u_min_m, u_max_m, n_u)
+    ratios = np.geomspace(ratio_min, 1.0, n_ratio)
+    jobs = [(process, zone_radius_m, float(u), ratios) for u in grid]
+    if workers > 1:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            rows = list(pool.map(_surface_row, jobs))
+    else:
+        rows = [_surface_row(job) for job in jobs]
+    surface = RiskSurface(np.log(grid), ratios, np.array(rows), process.nonconformance(zone_radius_m))
+    _SURFACE_CACHE[cache_key] = surface
+    return surface
+
+
 def process_knowledge_for(scenario: PlanningScenario, name: str, n_builds: Optional[int] = None,
                           propagate_assignment_doubt: bool = False) -> ProcessKnowledge:
     """Process knowledge for characteristic `name`: its cluster's elicited mean
@@ -454,8 +531,9 @@ class CellRiskModel:
     decisions; an unobserved characteristic (NaN) costs its unmeasured risk."""
 
     names: Tuple[str, ...]
-    curves: Tuple[RiskCurve, ...]
+    curves: Tuple[Union[RiskCurve, RiskSurface], ...]  # a RiskSurface for a round position zone, read with both sigmas
     label: str = ""
+    notes: Tuple[str, ...] = ()                        # what the model could not do as asked, never left out of an output
 
     @classmethod
     def build(cls, scenario: PlanningScenario, n_builds: Optional[int] = None, rule: str = "simple",
@@ -471,11 +549,15 @@ class CellRiskModel:
         label = f"{'known' if n_builds is None else f'{n_builds} builds'}, {rule} rule"
         return cls(tuple(c.name for c in scenario.characteristics), tuple(curves), label)
 
-    def per_characteristic(self, u_m: np.ndarray) -> np.ndarray:
-        return np.array([curve(u) for curve, u in zip(self.curves, u_m)])
+    def per_characteristic(self, u_m: np.ndarray, u_minor_m: Optional[np.ndarray] = None) -> np.ndarray:
+        """Risk of each characteristic at its uncertainty. A round zone's `RiskSurface` also reads `u_minor_m[k]`
+        (a `LayoutScore`'s second sigma); if it is not given the surface prices a circular error of `u_m[k]`."""
+        minor = [None] * len(u_m) if u_minor_m is None else u_minor_m
+        return np.array([curve(u, m) if isinstance(curve, RiskSurface) else curve(u)
+                         for curve, u, m in zip(self.curves, u_m, minor)])
 
-    def total(self, u_m: np.ndarray) -> float:
-        return float(self.per_characteristic(u_m).sum())
+    def total(self, u_m: np.ndarray, u_minor_m: Optional[np.ndarray] = None) -> float:
+        return float(self.per_characteristic(u_m, u_minor_m).sum())
 
     def unmeasured_total(self) -> float:
         return float(sum(c.unmeasured for c in self.curves))
@@ -515,7 +597,7 @@ class RiskObjective:
     model: CellRiskModel
 
     def __call__(self, score: LayoutScore) -> float:
-        return self.model.total(score.u_m)
+        return self.model.total(score.u_m, score.u_minor_m)
 
 
 def standard_objectives(scenario: PlanningScenario, reference_uncertainty_m: float = 8e-6) -> Dict[str, object]:

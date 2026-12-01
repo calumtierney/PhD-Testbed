@@ -221,39 +221,50 @@ known, from a real export of a real plan:
   * **target naming**: what a station's measured targets are called and how those names map to QIF features and characteristics (the
     review recognises a characteristic's name, its feature's name, `nest_<k>` and `part_target_<i>`);
   * the instrument's identity per station (one tracker or several), the face of each reading, and the measurement order;
-  * from the cell: the real reference-network nest positions, the part's placement, and the process data for the clusters
+  * from the cell: the real reference-network nest positions (the scene now accepts them: `reference_nests_m`, in the cell's frame),
+    the part's placement, and the process data for the clusters
     (without it the statistics are placeholders and the risk figures illustrative).
 
-## Porting to Qt
+## The Qt window
 
-Not built, by decision. The core is written so a Qt front end calls it unchanged.
+`python -m viz.qt` opens the plan review as a desktop application (Qt Widgets, PySide6). It is the Streamlit tab's counterpart, not a
+replacement: the same calls, the same logging, the same refusals. Install with `pip install -e .[qt]` (the core and the Streamlit app do
+not need it; the Qt tests skip without it).
 
-**What a front end needs from the core.**
-
-| Need | Call |
+| | |
 |---|---|
-| Build a scene | `ReviewScene.from_factory_cell()`, `ReviewScene.from_qif_bytes(qif, label, stl, ...)`, `qif_scopes(qif)` |
-| Read plans | `read_plan_file(bytes or path)` -> `PlanFile` (or `PlanFileError`); `demo_plan(scene)` |
-| Settings | `ReviewSettings(tracker_model=..., ...)` (JSON via `to_dict`/`from_dict`) |
-| Review | `build_context(scene, settings)` once (slow for the `best` rule), then `review_with_context(context, plan)`, or `review_plans` |
-| Counterparts | `algorithm_counterparts(scene, plan, settings, context, progress)` with `progress(done, total, label)` |
-| Compare | `compare_plans(reviews)` -> dict; `format_comparison` for text |
-| Export | `comparison_bundle`, `write_bundle` |
-| Log | `ReviewLog(...).log_session(...)`, `.log_sign_off(...)`, `load_log` |
+| `viz/review_session.py` | everything that is not a widget: building a scene from a file and a few choices, reading a nest CSV, what must be chosen before a run, the run (review, counterparts, compare, log), the sign-off, the result tables. No Qt, Streamlit or matplotlib import; `tests/test_review_session.py` covers it without a display. |
+| `viz/qt/worker.py` | `BackgroundTask`: one slow call on a `QThread`, with a `progress(fraction, text)` function. |
+| `viz/qt/main_window.py` | the window: widgets, required-choice rules, tables, figures as pictures, export, sign-off. |
+| `tests/test_qt_window.py` | the window driven offscreen with pytest-qt (`QT_QPA_PLATFORM=offscreen`). |
 
-Everything returned is plain data (dicts, lists, numbers, text), JSON-serialisable; no Streamlit, Qt or matplotlib import in
-`src/`. Figures are drawn by `viz/review_figures.py` from that data.
+**What it takes as input** (the question of an interface for the cell and the tolerances):
 
-**What would change.** Only `viz/plan_review_tab.py` is replaced: widgets and layout; the required-choice rules (no run before the
-instrument model and role are chosen); the slow-case warnings; the sign-off form. Specific to Qt: the searches and the `best`-rule
-tabulation block, so they run on a worker thread or process, reporting through the `progress` callback (differential evolution
-here cannot be cancelled mid-search: a cancel would take effect between searches); the figures embed through a matplotlib Qt
-canvas or are redrawn natively from the same data; Streamlit's `AppTest` gate becomes a pytest-qt test; scene and context caching
-(`st.cache_resource` here) becomes an object the window owns.
+  * **The part and its tolerances: a QIF file** (and optionally an STL). Tolerance *types* are what the file carries and the chain can
+    plan (point profile, hole position with a diametrical zone; spherical zones as an approximation); everything else is listed on the
+    Scene tab with the reason it was skipped. There is no form to type a tolerance in: that would be a different tool.
+  * **The cell's reference network:** a CSV of nest coordinates (x, y, z in the cell's frame, optionally nx, ny, nz; m, mm or µm),
+    replacing the rule-drawn placeholder network. The station track is still drawn by rule.
+  * **The engineer's clusters:** the Scene tab's Cluster column is editable; characteristics given the same name share one process prior.
+  * **Plans:** JSON plan files, or the synthetic demonstration plan.
 
-**Licensing.** PySide6 (Qt for Python) is LGPL (also GPL and commercial); PyQt is GPL or a commercial licence. That matters for
-installing the tool at GKN, since a GPL dependency changes what may be distributed with it. **It is decided under the IP and
-publication protocol, not here**, and the current terms should be checked at the time.
+**Behaviour.** Run stays disabled until a scene is built, the instrument model and the reviewer's role are chosen (neither has a default)
+and a plan exists. Scene building, the review, the counterpart searches and the explainer run on a worker thread; a round-zone risk
+table or the conformance-probability rule takes minutes the first time (the context is then kept for the session). Every review is
+logged outside the repository; a log directory inside it disables Run and says why.
+
+**Limits.**
+  * A running task cannot be cancelled part-way: differential evolution cannot be interrupted inside a search, and a risk table cannot
+    be either. There is no Cancel button rather than one that does not work.
+  * Figures are shown as pictures at screen resolution; the exports (PNG at 200 dpi, SVG) are drawn from the figure as built, identical
+    to the Streamlit app's. They do not zoom.
+  * The layout is a working first slice, not a designed interface (Qt Design Studio could style it); it has been checked offscreen and by
+    eye in screenshots, not on the GKN workstations.
+  * `plan_review_tab.py` still carries its own copy of the run logic and has not been moved onto `viz.review_session`.
+
+**Licensing.** PySide6 (Qt for Python) is LGPL (also GPL and commercial); PyQt is GPL or a commercial licence. GKN proposed Qt and the
+author holds Qt Design Studio Professional, but what may be redistributed with the tool is still **decided under the IP and publication
+protocol, not here**, and the current terms should be checked at the time. The repository has no licence file.
 
 ## Gates (each has a test)
 

@@ -102,6 +102,52 @@ Stop it with `Ctrl+C` in the terminal. **Do this before closing VS Code** — ot
 streamlit run app.py --server.port 8502
 ```
 
+### Run the desktop plan-review window (Qt)
+
+The same plan review as the Streamlit "Plan review" tab, as a desktop application (`docs/plan_review.md`, "The Qt window"). Qt is optional: nothing else needs it.
+
+**Install, once** (virtual environment active, from the repository root). The quotes matter in PowerShell and zsh:
+
+```bash
+pip install -e ".[qt]"
+```
+
+That adds PySide6 (Qt for Python). To run the Qt tests as well: `pip install -e ".[qt-test]"`.
+
+**Run** (from the repository root, so that `viz` is found):
+
+```bash
+python -m viz.qt
+```
+
+**First look, no files needed:**
+
+1. Leave the scene on *Built-in factory cell (synthetic)* and press **Build scene**.
+2. Tick **Add the synthetic demonstration plan**.
+3. Choose the **instrument model** and your **role**. Neither has a default, and **Review the plans** stays greyed until both are chosen.
+4. Press **Review the plans**. The Comparison tab fills; the other tabs (characteristics, plan view, risk figure, scene, explain, sign-off) follow.
+
+Everything on the built-in cell is a placeholder, and the window says so on every result.
+
+**With a real part:** switch the scene to *QIF file*, choose the file (and optionally its STL), press **Build scene**. A public sample is in `scenes/qif/`. Then:
+
+- **Reference nests:** *Load reference nests (CSV)* takes one nest per row, `x, y, z` in the cell's frame, optionally followed by `nx, ny, nz` (the direction the nest faces). A header row and `#` comments are fine. Pick the unit (m, mm or um) *before* loading. Without a file the placeholder network drawn by rule round the part is used, and the window says so.
+- **Clusters:** on the **Scene** tab the *Cluster* column is editable. Give characteristics the same name to pool them into one process, then press *Rebuild the scene*. The tab also lists what was read, what each was priced as, and what was skipped and why.
+- **Plans:** *Add plan files (JSON)*; the format is in `docs/plan_review.md`.
+
+**Where the log goes.** Every review is logged to a folder **outside** the repository (the program refuses one inside it, and says so): by default `%LOCALAPPDATA%\lvm_testbed\review_logs` on Windows. To choose another, set it before starting the window. In PowerShell:
+
+```powershell
+$env:LVM_TESTBED_LOG_DIR = "C:\Users\<you>\lvm-logs"
+python -m viz.qt
+```
+
+**Be ready to wait.** The first review of a QIF part with hole positions tabulates a risk surface: about 4 minutes on the sample, once per session (the progress bar shows it). The conformance-probability rule is slower still. The window stays responsive; a running task cannot be cancelled part-way.
+
+**Tests** (no window opens; they run offscreen): `pytest tests/test_qt_window.py tests/test_review_session.py`.
+
+**In Qt Creator** (to run, debug or edit it there): `docs/qt_creator.md`. Qt Design Studio cannot open this window (it is built in Python code with Qt Widgets, not QML); that file says what Design Studio can do instead.
+
 ### Run the tests
 
 Either:
@@ -123,6 +169,11 @@ or use the flask-shaped Testing icon in VS Code's left sidebar, which gives you 
 | `Port 8501 is already in use` | A Streamlit session is still running | `Ctrl+C` in its terminal, or use `--server.port 8502` |
 | Figure window opens then closes instantly | Script ends before display | Save with `savefig` instead of `show`, and open the PNG |
 | Blank or empty 3D figure | Usually a real bug, not a plotting one | Check the covariance values before touching the renderer |
+| `ModuleNotFoundError: No module named 'PySide6'` | Qt not installed (it is optional) | `pip install -e ".[qt]"` |
+| `No module named 'viz'` when running `python -m viz.qt` | Not run from the repository root | `cd` to the folder that contains `viz/`, then run it again |
+| Qt window: **Review the plans** is greyed out | Something still to choose | The line under the button says what: build a scene, choose the instrument model, choose your role, add a plan |
+| Qt window: "log directory outside the repository" | The log folder is inside the repository | Set `LVM_TESTBED_LOG_DIR` to a folder outside it |
+| On Linux: `libEGL.so.1: cannot open shared object file` | A system library Qt needs is missing | `sudo apt install libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1` |
 | Changes to code have no effect | Streamlit sometimes caches | Press `R` in the browser, or restart it |
 
 **The general rule:** if a *figure* looks wrong, suspect the physics before the plotting. A rotated ellipsoid means a rotated covariance.

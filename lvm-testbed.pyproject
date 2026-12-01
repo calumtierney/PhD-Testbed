@@ -1,0 +1,22 @@
+{
+    "files": [
+        "run_qt.py",
+        "app.py",
+        "viz/review_session.py",
+        "viz/qt/__main__.py",
+        "viz/qt/main_window.py",
+        "viz/qt/worker.py",
+        "viz/review_figures.py",
+        "viz/plan_review_tab.py",
+        "src/review/core.py",
+        "src/review/scene.py",
+        "src/review/settings.py",
+        "src/review/log.py",
+        "src/planning/qif_cell.py",
+        "src/risk/decision_2d.py",
+        "tests/test_qt_window.py",
+        "tests/test_review_session.py",
+        "SETUP.md",
+        "CLAUDE.md"
+    ]
+}
