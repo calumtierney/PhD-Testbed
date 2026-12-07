@@ -1,0 +1,13 @@
+import QmlProject 1.1
+
+// For Qt Design Studio / Qt Creator: the QML interface in ui/. Open this file, or open ui/Main.qml directly if the project file is not accepted
+// by your version (it has not been opened in Qt Design Studio from here; see docs/qml_ui.md). With no Python the pages render on ui/MockBackend.qml.
+Project {
+    mainFile: "ui/Main.qml"
+
+    QmlFiles {
+        directory: "ui"
+    }
+
+    importPaths: [ "ui" ]
+}

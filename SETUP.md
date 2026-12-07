@@ -146,6 +146,8 @@ python -m viz.qt
 
 **Tests** (no window opens; they run offscreen): `pytest tests/test_qt_window.py tests/test_review_session.py`.
 
+**The QML version** (the same review with the interface in Qt Quick, for restyling in Qt Design Studio): `python -m viz.qml`. It is a separate window over the same logic; `docs/qml_ui.md` says how it is built, how to open it in Qt Design Studio (it renders on a built-in mock with no Python), and what has and has not been checked. If the window fails to draw on a machine without a graphics stack, set `QT_QUICK_BACKEND=software` first (PowerShell: `$env:QT_QUICK_BACKEND = "software"`).
+
 **In Qt Creator** (to run, debug or edit it there): `docs/qt_creator.md`. Qt Design Studio cannot open this window (it is built in Python code with Qt Widgets, not QML); that file says what Design Studio can do instead.
 
 ### Run the tests

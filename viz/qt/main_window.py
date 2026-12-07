@@ -754,6 +754,13 @@ class MainWindow(QMainWindow):
         suffix = Path(path).suffix.lstrip(".").lower()
         Path(path).write_bytes(figure_bytes(self._figures[which], suffix))
 
+    def closeEvent(self, event) -> None:
+        """Close the matplotlib figures this window drew (pyplot keeps every figure open until told otherwise)."""
+        for figure in self._figures.values():
+            plt.close(figure)
+        self._figures = {}
+        super().closeEvent(event)
+
     def _error(self, message: str) -> None:
         self.status.setText(message)
         if not self._quiet:

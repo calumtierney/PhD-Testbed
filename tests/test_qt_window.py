@@ -184,3 +184,17 @@ def test_a_log_directory_inside_the_repository_disables_the_run_and_says_why(qtb
 def test_the_window_has_no_default_instrument_model_or_role(qtbot, window):
     assert window.tracker.currentIndex() == -1 and window.role.currentIndex() == -1
     assert window.source.currentText() == FACTORY
+
+
+def test_closing_the_window_closes_its_figures(qtbot, window):
+    import matplotlib.pyplot as plt
+    w = window
+    build_factory(qtbot, w)
+    w.demo.setChecked(True)
+    choose(w)
+    w.run_button.click()
+    wait_idle(qtbot, w)
+    figures = list(w._figures.values())
+    assert len(figures) == 2 and all(plt.fignum_exists(f.number) for f in figures)
+    w.close()
+    assert not any(plt.fignum_exists(f.number) for f in figures)

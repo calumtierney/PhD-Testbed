@@ -17,6 +17,15 @@
         "tests/test_qt_window.py",
         "tests/test_review_session.py",
         "SETUP.md",
-        "CLAUDE.md"
+        "CLAUDE.md",
+        "run_qml.py",
+        "viz/qml/__main__.py",
+        "viz/qml/backend.py",
+        "viz/qml/models.py",
+        "viz/qml/ui/Main.qml",
+        "viz/qml/ui/Theme.qml",
+        "viz/qml/ui/MockBackend.qml",
+        "tests/test_qml_window.py",
+        "docs/qml_ui.md"
     ]
 }

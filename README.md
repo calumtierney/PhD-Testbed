@@ -226,7 +226,7 @@ complete:
   someone made (an engineer's, an algorithm's; a versioned JSON plan file, `interchange.plan_file`) on the same chain
   as the planners, search the algorithm counterparts (same optimiser, settings and seed), and compare them in
   decision terms: uncertainty, TUR, PFA/PFR, unmeasured characteristics priced at their prior, an infeasible plan
-  reported with its reasons and never repaired. `streamlit run app.py` (the "Plan review" tab), `python -m viz.qt` (the desktop window; `pip install -e .[qt]`) or
+  reported with its reasons and never repaired. `streamlit run app.py` (the "Plan review" tab), `python -m viz.qt` (the desktop window; `pip install -e .[qt]`), `python -m viz.qml` (the same in QML, for Qt Design Studio) or
   `python -m viz.review_plans <scene> <plan files>`; `src/review/` is the pure-Python core. The instrument model
   is a required choice with no default. `--explain` (or the tab's "Explain the numbers") shows how every figure is obtained,
   link by link, with independent checks (`review.explain`, `review.verify`). Every review is logged (append-only JSON Lines, outside the repository,

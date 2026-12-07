@@ -70,6 +70,8 @@ and its tests. Qt Designer and Design Studio cannot show this window, so there i
 
 ## What Design Studio can do
 
+**Update:** option 2 below has been built: the QML interface is `viz/qml/` (`docs/qml_ui.md`), launched by `run_qml.py` (use it as the script in step 3 to run the QML version from Qt Creator). Option 1 has not been done.
+
 Design Studio can give the tool a designed look in two ways, and neither is "importing" the existing window:
 
 1. **Re-skin the Widgets window with a Qt style sheet** (QSS). Colours, fonts, spacing and button shapes can be set from one text file

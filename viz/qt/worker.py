@@ -5,7 +5,13 @@ explainer all block for longer than a window should. `BackgroundTask` runs one c
 callable is handed a `progress(fraction, text)` function. It cannot be interrupted part-way: differential evolution cannot be cancelled
 inside a search, so "cancel" takes effect only between searches (docs/plan_review.md, "Porting to Qt"), and this class offers none rather
 than pretend. Figures are never drawn here (matplotlib on the main thread only).
+
+**Garbage collection is kept off the worker thread.** Python's cycle collector runs on whichever thread happens to allocate; if it finalises a
+wrapper of a Qt object (an engine, a backend, a finished task) on the worker thread, Qt aborts the process ("destroyed from another thread"). That
+was seen as an intermittent abort in the test suite, with `Garbage-collecting` as the top frame of the worker. So the collector is disabled while a
+task runs and run once, on the main thread, when it ends. Cost: cyclic garbage made during a long task is held until it finishes.
 """
+import gc
 import sys
 import traceback
 from typing import Any, Callable
@@ -35,6 +41,27 @@ class _Runner(QObject):
             self.finished.emit(result)
 
 
+class _Collector:
+    """Turns the cycle collector off while any task runs, and back on (with one collection, on the calling thread) after the last."""
+
+    running = 0
+    was_enabled = True
+
+    @classmethod
+    def task_started(cls) -> None:
+        if cls.running == 0:
+            cls.was_enabled = gc.isenabled()
+            gc.disable()
+        cls.running += 1
+
+    @classmethod
+    def task_ended(cls) -> None:
+        cls.running = max(cls.running - 1, 0)
+        if cls.running == 0 and cls.was_enabled:
+            gc.enable()
+            gc.collect()
+
+
 class BackgroundTask(QObject):
     """One slow call on its own thread. Connect `progress`, `finished` and `failed` before `start()`; `done` fires after either."""
 
@@ -54,11 +81,13 @@ class BackgroundTask(QObject):
         self._runner.failed.connect(self._on_failed)
 
     def start(self) -> None:
+        _Collector.task_started()
         self._thread.start()
 
     def _stop(self) -> None:
         self._thread.quit()
         self._thread.wait()
+        _Collector.task_ended()                       # on the thread that called us: the main thread, from a queued signal
 
     def _on_finished(self, result: Any) -> None:
         self._stop()
